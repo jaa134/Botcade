@@ -1,5 +1,8 @@
 {
   "name": "botcade",
+  "description": "Play 21 browser games against six bots or on your own. Built with Nuxt, Vue and TypeScript.",
+  "repository": "github:jaa134/Botcade",
+  "bugs": "https://github.com/jaa134/Botcade/issues",
   "private": true,
   "type": "module",
   "scripts": {

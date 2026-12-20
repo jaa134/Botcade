@@ -1,0 +1,21 @@
+name: Report a bug
+description: Tell us about an unexpected move, scoring problem or layout issue.
+body:
+  - type: input
+    id: where
+    attributes:
+      label: Game or screen
+      description: Include the bot’s name if you were playing a match.
+      placeholder: Euchre with Nova
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: What happened?
+      description: Describe the moves or taps that led to the problem and what you expected instead. A screenshot can help.
+      placeholder: I selected a card, rotated my phone and…
+  - type: input
+    id: device
+    attributes:
+      label: Device and browser
+      description: For layout issues, include the screen size or orientation if you know it.
+      placeholder: iPhone, Safari, landscape

@@ -1,0 +1,18 @@
+name: Suggest a game
+description: Propose a new game or a variation of one in the library.
+body:
+  - type: input
+    id: game
+    attributes:
+      label: Game or variant
+      placeholder: Spades with partners
+  - type: textarea
+    id: rules
+    attributes:
+      label: How do you play?
+      description: Tell us how many people play, how a turn works and how to win. A link to the rules is welcome.
+  - type: textarea
+    id: experience
+    attributes:
+      label: What would make it fun in Botcade?
+      description: Share any solo challenges, bot strategies or house rules you have in mind.
