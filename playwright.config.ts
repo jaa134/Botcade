@@ -1,13 +1,14 @@
 import { defineConfig } from "@playwright/test";
 
 const baseURL = "http://127.0.0.1:4385";
+const preview = "serve .output/public --listen tcp://127.0.0.1:4385 --no-clipboard";
 
 export default defineConfig({
   testDir: "./tests/e2e",
   fullyParallel: true,
   workers: 3,
   forbidOnly: !!process.env.CI,
-  reporter: "list",
+  reporter: [["list"], ["html", { open: "never" }]],
   use: {
     baseURL,
     trace: "retain-on-failure",
@@ -23,7 +24,8 @@ export default defineConfig({
     },
   ],
   webServer: {
-    command: "npm run build && serve .output/public --listen tcp://127.0.0.1:4385 --no-clipboard",
+    command:
+      process.env.PLAYWRIGHT_SKIP_BUILD === "1" ? preview : "npm run build && npm run verify:release && " + preview,
     url: baseURL,
     timeout: 120_000,
     reuseExistingServer: false,

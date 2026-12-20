@@ -26,9 +26,11 @@ npx playwright install chromium firefox webkit --only-shell
 npm run check
 ```
 
-The check runs ESLint, Prettier, type checks and unit tests in order. Playwright then builds the static site and runs browser tests against that build.
+The check runs ESLint, Prettier, type checks, unit tests and deployment tests. Playwright then builds and verifies the static site before running browser tests against that build.
 
-[GitHub Actions](https://github.com/jaa134/Botcade/actions/workflows/ci.yml) runs the same checks on pull requests and pushes to `main`. You can also run the workflow manually from the Actions tab.
+[GitHub Actions](https://github.com/jaa134/Botcade/actions/workflows/ci.yml) runs on pull requests, manual runs and pushes to every branch except `production`. It runs deployment tests separately and uses a pinned Playwright container for the Nuxt checks. Update the container version and digest in [CI](.github/workflows/ci.yml) when upgrading Playwright.
+
+CI builds once, verifies the output, then runs Chromium, Firefox and mobile WebKit against that same directory. GitHub keeps the Playwright report for seven days. Successful checks on `main` also save the tested site as `botcade-<commit SHA>` for seven days.
 
 | Command                           | What it does                                                                               |
 | --------------------------------- | ------------------------------------------------------------------------------------------ |
@@ -38,6 +40,8 @@ The check runs ESLint, Prettier, type checks and unit tests in order. Playwright
 | `npm run format`                  | Apply Prettier to source, styles, tests, configuration and documentation.                  |
 | `npm run typecheck`               | Check Vue templates, application code and tests.                                           |
 | `npm test` or `npm run test:unit` | Run [unit tests and game simulations](tests/unit/).                                        |
+| `npm run test:deploy`             | Test the production branch publisher against a temporary local Git repository.             |
+| `npm run verify:release`          | Verify the generated pages, Nuxt build ID, artwork, entry files and bot worker.            |
 | `npm run test:e2e`                | Build the site and run [browser tests](tests/e2e/) in Chromium, Firefox and mobile WebKit. |
 
 ### ESLint and Prettier
@@ -57,7 +61,7 @@ Run `npm run lint:fix` before `npm run format` when applying fixes. Review the c
 - Run `npm run test:e2e -- guidance` for dealer rotation, trick review, pausing and move feedback.
 - Run `npm run test:e2e -- -g "Hearts"` to select tests by name.
 
-Failed tests save a screenshot and trace under `test-results/`. The failure log includes the command to open the trace. When changing styles, also review the artwork and text in the preview.
+Run `npx playwright show-report` to open the HTML report. Failed tests save a screenshot and trace under `test-results/`. The failure log includes the command to open the trace. When changing styles, also review the artwork and text in the preview.
 
 ## Project layout
 
@@ -74,6 +78,7 @@ Failed tests save a screenshot and trace under `test-results/`. The failure log 
 | `lib/games/`                           | Game state, legal moves, scoring and bot strategies                                 |
 | `lib/profile.ts`                       | Saved profile format, favorites and statistics                                      |
 | `lib/matchInfo.ts`, `lib/tableInfo.ts` | Turn descriptions, prompts and score labels                                         |
+| `hosting/`, `tests/hosting/`           | Release verification, optional publishing and isolated deployment tests             |
 | `tests/unit/`, `tests/e2e/`            | Rules and session tests, then browser flows and layout checks                       |
 
 ### Finding a game component
@@ -185,3 +190,12 @@ npm run preview
 Open [the local preview](http://127.0.0.1:4384). The `npm run generate` command produces the same build as `npm run build`.
 
 Publish the **contents** of `.output/public/` at the root of a static host. Serve the site over HTTP or HTTPS so the browser can load the bot worker. Keep the [third-party notices](public/notices.txt) with the deployed files.
+
+### Optional Hostinger publishing
+
+The workflow defaults to **checks-only**. Publishing uses the verified site from the same run and pushes only its static files to a separate `production` branch. A newer commit on `main` blocks an outdated release.
+
+1. To create the first release, open [CI](https://github.com/jaa134/Botcade/actions/workflows/ci.yml), select **Run workflow** on `main`, and choose **publish**. Both jobs must pass. This first release creates the branch and skips the live check.
+2. Connect Hostinger's Git deployment to this repository's `production` branch. Enable automatic pulls there if you want Hostinger to pick up subsequent pushes.
+3. Set the GitHub Actions repository variable `HOSTINGER_URL` to the site's HTTPS root. Subsequent publishes check the live homepage, JavaScript, stylesheet and bot worker against the tested build.
+4. To publish automatically after successful pushes to `main`, also set `HOSTINGER_AUTO_DEPLOY` to `true`. Leave it unset for manual releases. Pull requests never publish.
