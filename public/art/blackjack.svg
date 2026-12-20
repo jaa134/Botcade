@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 174" stroke="#242139" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round">
+ <defs>
+ <g id="card">
+   <rect x="-38" y="-51" width="76" height="109" rx="10" fill="#bbb4d8" />
+   <rect x="-38" y="-56" width="76" height="109" rx="10" fill="#fffdf5" />
+   <rect x="-31" y="-49" width="62" height="95" rx="6" fill="none" stroke="#e9e2df" stroke-width="2" />
+ </g>
+ <path id="diamond" d="M0 -28L22 0L0 28L-22 0Z" fill="#ff624f" />
+ <path id="spade" d="M0 -28Q-35 0 -24 12Q-14 23 -4 13L-9 24H9L4 13Q16 23 24 12Q35 0 0 -28Z" fill="#353451" />
+ <path id="glint" d="M0 -14 Q2 -2 12 0 Q2 2 0 14 Q-2 2 -12 0 Q-2 -2 0 -14" fill="#fff" stroke="none" />
+ </defs>
+ <ellipse cx="120" cy="143" rx="83" ry="11" fill="#47345b" opacity=".18" stroke="none" />
+<g transform="translate(93 82) rotate(-18)"><use href="#card" transform="translate(0 0) scale(1)" /><use href="#spade" transform="translate(0 0) scale(1)" /><text x="-22" y="-29" text-anchor="middle" fill="#242139" stroke="none" font-family="Arial,sans-serif" font-size="20" font-weight="900">A</text><use href="#spade" transform="translate(22 36) scale(0.28)" /></g>
+<g transform="translate(150 81) rotate(13)"><use href="#card" transform="translate(0 0) scale(1)" /><use href="#diamond" transform="translate(0 0) scale(1)" /><text x="-22" y="-29" text-anchor="middle" fill="#e64149" stroke="none" font-family="Arial,sans-serif" font-size="20" font-weight="900">J</text></g>
+<circle cx="151" cy="122" r="33" fill="#ffac39" /><circle cx="151" cy="118" r="33" fill="#ffe35c" /><circle cx="151" cy="118" r="25" stroke="#db8123" stroke-width="2.6" fill="none" stroke-dasharray="6 6" /><text x="151" y="128" text-anchor="middle" fill="#242139" stroke="none" font-family="Arial,sans-serif" font-size="29" font-weight="900">21</text><use href="#glint" transform="translate(34 79) scale(0.86)" /><use href="#glint" transform="translate(201 123) scale(0.73)" /></svg>

@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 174">
+ <defs>
+  <g id="piece" stroke="#231e31" stroke-width="3.5">
+   <path d="M-42 0v12a42 19 0 0 0 84 0V0" fill="currentColor"/>
+   <path d="M-42 0v12a42 19 0 0 0 84 0V0" opacity=".23" stroke="none"/>
+   <path d="M-29 16v7m7 -4v6" stroke="#fff" stroke-width="3" opacity=".52"/>
+   <ellipse rx="42" ry="19" fill="currentColor"/>
+   <ellipse rx="31" ry="12" fill="none" stroke-width="2.4"/>
+   <path d="M-29 -3Q-11 -16 18 -9" stroke="white" opacity=".52" stroke-linecap="round" stroke-width="3" fill="none"/>
+  </g>
+  <path id="glint" d="M0 -12 Q2 -2 10 0 Q2 2 0 12 Q-2 2 -10 0 Q-2 -2 0 -12Z" fill="white"/>
+ </defs>
+ <ellipse cx="122" cy="139" rx="81" ry="12" fill="#bf6451" opacity=".32"/>
+ <g color="#474361" transform="translate(94 107) rotate(-7)">
+  <use href="#piece"/><use href="#piece" y="-17"/><use href="#piece" y="-34"/>
+ </g>
+ <g color="#ff604a" transform="translate(95 56) rotate(-7)"><use href="#piece"/></g>
+ <g color="#ff654f" transform="translate(151 100) rotate(26)" stroke="#231e31" stroke-width="3.6">
+  <ellipse cx="-12" rx="36" ry="46" fill="#d63431"/>
+  <ellipse rx="36" ry="46" fill="currentColor"/>
+  <ellipse rx="27" ry="36" fill="#f74e3d" stroke-width="2.6"/>
+  <path d="M-30 -6 Q-29 -23 -18 -31M-12 -36l4 -2" fill="none" stroke="#ffaea1" stroke-linecap="round" stroke-width="3.8"/>
+  <path d="M-17 -10L-7 -3L0 -17L7 -3L17 -10L12 10H-12Z M-11 16H11" fill="#ffda59" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+ </g>
+ <use href="#glint" x="36" y="71"/><use href="#glint" x="188" y="133"/>
+ <path d="M152 48l5 -12m5 17 9 -7M43 100l-9 -2" stroke="#231e31" stroke-width="3.3" stroke-linecap="round"/>
+</svg>
