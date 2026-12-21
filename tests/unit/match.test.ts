@@ -138,3 +138,16 @@ test("finishing, duplicate callbacks and restart record only one result and prot
   assert.deepEqual(session.match.value, pip);
   assert.equal(session.undoAvailable.value, false);
 });
+
+test("opening Chess discards an impossible move history without changing the other opponent", async () => {
+  const profile = newProfile();
+  const rules = await registry.chess.load();
+  const opening = rules.start();
+  profile.saves["chess-0"] = { bot: 0, state: opening };
+  profile.saves["chess-1"] = { bot: 1, state: { ...opening, moves: ["Qh8"] } };
+  const session = useMatch(profile);
+  session.open("chess", 1, rules);
+  assert.deepEqual(session.match.value, opening);
+  assert.equal(profile.saves["chess-1"], undefined);
+  assert.deepEqual(profile.saves["chess-0"].state, opening);
+});

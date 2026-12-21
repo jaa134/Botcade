@@ -90,7 +90,14 @@ const tricks =
   (s: Record<string, unknown>) => {
     if (!trickTable(s) || !either(...phases, "play", "collect", "round")(s.phase)) return false;
     if (s.id !== "hearts" && !card(s.up)) return false;
-    if (s.id === "ohhell" && !numberIn(0, 8)(s.deal)) return false;
+    if (s.id === "ohhell" && (!numberIn(0, 8)(s.deal) || !seat(s.trump))) return false;
+    if (s.id === "euchre") {
+      const bidding = s.phase === "order" || s.phase === "call";
+      if (bidding ? s.maker !== -1 || s.trump !== -1 : !seat(s.maker) || !seat(s.trump)) return false;
+    }
+    if (s.phase === "play" && hands(s.hands) && typeof s.seat === "number" && !list(card, 1, 13)(s.hands[s.seat]))
+      return false;
+    if (s.phase === "discard" && s.seat !== s.dealer) return false;
     if (s.phase === "collect" && (!Array.isArray(s.trick) || s.trick.length !== (s.alone ? 3 : 4))) return false;
     return s.turn === (s.phase === "collect" ? 2 : s.phase === "round" || s.seat === 0 ? 1 : 2);
   };
@@ -172,19 +179,20 @@ export const validState: Record<GameId, (s: Record<string, unknown>) => boolean>
     passes: count,
     last: either("start", "draw", "pass", "play"),
   }),
-  gin: fields({
-    phase: either("offer", "forced", "draw", "discard", "round"),
-    deal: numberIn(1),
-    hands: both(list(card, 10, 11)),
-    stock: cards,
-    discard: cards,
-    picked: nullable(card),
-    scores: both(count),
-    end: either(null, "Gin", "Knock", "Undercut", "Stock exhausted"),
-    knocker: nullable(player),
-    points: count,
-    scorer: nullable(player),
-  }),
+  gin: (s) =>
+    fields({
+      phase: either("offer", "forced", "draw", "discard", "round"),
+      deal: numberIn(1),
+      hands: both(list(card, 10, 11)),
+      stock: cards,
+      discard: s.phase === "discard" ? cards : list(card, 1, 52),
+      picked: nullable(card),
+      scores: both(count),
+      end: either(null, "Gin", "Knock", "Undercut", "Stock exhausted"),
+      knocker: nullable(player),
+      points: count,
+      scorer: nullable(player),
+    })(s),
   blackjack: (s) =>
     fields({
       phase: s.turn === 1 ? either("player", "round") : either("rival", "dealer"),
@@ -196,20 +204,22 @@ export const validState: Record<GameId, (s: Record<string, unknown>) => boolean>
       scores: both(integer),
       points: both(integer),
     })(s),
-  president: fields({
-    phase: either("play", "round"),
-    deal: numberIn(1),
-    seat,
-    hands,
-    pile: cards,
-    leader: seat,
-    passed: list(seat, 0, 4),
-    order: list(seat, 0, 4),
-    scores,
-    ranks: list(seat, 0, 4),
-    trade: (value) => value === undefined || fields({ gave: cards, received: cards, partner: seat })(value),
-    last: nullable(fields({ seat, cards })),
-  }),
+  president: (s) =>
+    s.turn === (s.seat === 0 ? 1 : 2) &&
+    fields({
+      phase: either("play", "round"),
+      deal: numberIn(1),
+      seat,
+      hands,
+      pile: list(card, 0, 4),
+      leader: seat,
+      passed: list(seat, 0, 4),
+      order: list(seat, 0, 4),
+      scores,
+      ranks: (ranks) => list(seat, 0, 4)(ranks) && (ranks.length === 0 || new Set(ranks).size === 4),
+      trade: (value) => value === undefined || fields({ gave: cards, received: cards, partner: seat })(value),
+      last: nullable(fields({ seat, cards })),
+    })(s),
   euchre: tricks("order", "call", "discard"),
   hearts: tricks("pass"),
   ohhell: tricks("predict"),

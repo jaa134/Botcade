@@ -61,3 +61,32 @@ test("legacy saves migrate once and a damaged match cannot hide its siblings", a
   await expect(page.locator(".turn")).toContainText("Place an X");
   expect(await page.evaluate((key) => localStorage.getItem(key), saveKey("tic-2"))).toBeNull();
 });
+
+test("a quota error leaves the original profile available for migration on the next visit", async ({ page }) => {
+  await library(page);
+  const legacy = { ...newProfile(), name: "River", saves: { "tic-2": { bot: 2, state: startLines("tic") } } };
+  await page.evaluate(([key, json]) => localStorage.setItem(key, json), [
+    legacyStorageKey,
+    JSON.stringify(legacy),
+  ] as const);
+  await page.addInitScript((stopAt) => {
+    if (sessionStorage.getItem("interrupted")) return;
+    const write = Storage.prototype.setItem;
+    Storage.prototype.setItem = function (key, value) {
+      if (key === stopAt) {
+        sessionStorage.setItem("interrupted", "yes");
+        throw new DOMException("Storage is full", "QuotaExceededError");
+      }
+      write.call(this, key, value);
+    };
+  }, saveKey("tic-2"));
+  await page.reload();
+  await expect(page.getByRole("alert")).toBeVisible();
+  await expect(page.locator(".tic-card .resume")).toBeVisible();
+  expect(await page.evaluate((key) => localStorage.getItem(key), legacyStorageKey)).toBe(JSON.stringify(legacy));
+  await button(page, "Favorite Chess").click();
+  await page.reload();
+  await expect(button(page, "Favorite Chess")).toHaveAttribute("aria-pressed", "true");
+  await expect(page.locator(".tic-card .resume")).toBeVisible();
+  expect(await page.evaluate((key) => localStorage.getItem(key), legacyStorageKey)).toBeNull();
+});
