@@ -112,6 +112,6 @@ Inspect the expected, actual and difference images in the report. For an intenti
 
 ## Continuous integration
 
-[GitHub Actions](https://github.com/jaa134/Botcade/actions/workflows/ci.yml) runs on pull requests, manual runs and pushes to every branch except `production`. Deployment tests run separately from the Nuxt job.
+[GitHub Actions](https://github.com/jaa134/Botcade/actions/workflows/ci.yml) runs on pull requests and pushes to every branch except `production`. Deployment tests run separately from the Nuxt job. A successful push to `main` automatically publishes the tested site to `production` for Hostinger.
 
-CI builds once and sets `PLAYWRIGHT_SKIP_BUILD=1` so the browser tests use the verified directory. When upgrading Playwright, update the container version and digest in [ci.yml](../.github/workflows/ci.yml) to match the lockfile. See [hosting and releases](../hosting/README.md) for downloads and optional publishing.
+CI builds once and sets `PLAYWRIGHT_SKIP_BUILD=1` so the browser tests use the verified directory. When upgrading Playwright, update the container version and digest in [ci.yml](../.github/workflows/ci.yml) to match the lockfile. See [hosting and releases](../hosting/README.md) for build downloads and deployment details.

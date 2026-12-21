@@ -51,9 +51,9 @@ commit=$(git -c user.name='github-actions[bot]' -c user.email='41898282+github-a
 git push origin "$commit:refs/heads/production"
 echo "Published $commit to production."
 if [[ -z $previous ]]; then
-  echo "Connect Hostinger to the new production branch. Set HOSTINGER_URL to verify subsequent releases."
+  echo "Connect Hostinger Git to the new production branch and enable automatic deployment."
   if [[ -n ${GITHUB_OUTPUT:-} ]]; then echo "first_release=true" >> "$GITHUB_OUTPUT"; fi
   if [[ -n ${GITHUB_STEP_SUMMARY:-} ]]; then
-    echo 'The first release is ready. [Connect Hostinger to production](https://github.com/jaa134/Botcade/blob/main/README.md#deploy). Set HOSTINGER_URL to verify subsequent releases.' >> "$GITHUB_STEP_SUMMARY"
+    echo 'The first release is ready. [Connect Hostinger Git to production](https://github.com/jaa134/Botcade/blob/main/hosting/README.md#automatic-deployment) and enable automatic deployment.' >> "$GITHUB_STEP_SUMMARY"
   fi
 fi

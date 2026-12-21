@@ -4,7 +4,7 @@
 
 **Play 21 games in your browser.** Pick one of six bots for Chess, team up for a hand of Euchre, or deal yourself a game of FreeCell. Botcade saves your progress and stats locally. No account required.
 
-[Run locally](#run-locally) · [Player guide](docs/playing.md) · [Development](docs/development.md) · [Deploy](#deploy)
+[Play Botcade](https://botcade.jacob-alspaw.com/) · [Run locally](#run-locally) · [Player guide](docs/playing.md) · [Development](docs/development.md) · [Deploy](#deploy)
 
 ![Botcade’s illustrated game library on desktop and a four-player Euchre hand on mobile](docs/images/botcade.webp)
 
@@ -56,6 +56,8 @@ The full check covers code quality, game rules, deployment and browser tests. Th
 
 ## Deploy
 
-Run `npm run build` to generate the static site in `.output/public/`. Preview it with `npm run preview` or serve that directory from a static host.
+Every push to `main` runs CI. When the checks pass, GitHub Actions publishes the tested static files to [`production`](https://github.com/jaa134/Botcade/tree/production). Hostinger pulls that branch through its Git integration, and CI verifies the [live site](https://botcade.jacob-alspaw.com/).
+
+To preview a local build, run `npm run build` followed by `npm run preview`.
 
 [Hosting and releases](hosting/README.md) · [GitHub Actions](https://github.com/jaa134/Botcade/actions/workflows/ci.yml) · [Third-party notices](public/notices.txt)

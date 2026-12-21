@@ -26,23 +26,15 @@ Publish the **contents of `.output/public/`** at the root of your site. Include 
 
 GitHub keeps these downloads for seven days. CI checks the Nuxt build ID, generated pages, artwork, entry files and bot worker, then runs browser tests against that same directory. See [release verification](verify-release.mjs).
 
-## Optional Hostinger publishing
+## Automatic deployment
 
-Manual runs default to **checks-only**. A publish run uses the verified site from the same run. The [publisher](publish-production.sh) puts only the generated site on a separate `production` branch. It stops if a newer commit has reached `main`.
+Every push to `main` starts [CI](https://github.com/jaa134/Botcade/actions/workflows/ci.yml). Pull requests and other source branches run checks only. Pushes to `production` skip CI.
 
-### First release
+1. The Nuxt job builds the site once, verifies the files and runs browser tests against that build. A separate job tests the publisher.
+2. After both jobs pass, the [publisher](publish-production.sh) confirms the tested commit is still the tip of `main`. It pushes the verified files to [`production`](https://github.com/jaa134/Botcade/tree/production), keeping the source and generated files in separate Git histories.
+3. Hostinger’s Git integration pulls `production` into the document root for [botcade.jacob-alspaw.com](https://botcade.jacob-alspaw.com/). Enable automatic deployment on that branch when connecting the site in hPanel. The first push creates the branch and skips the live check so the connection can be set up.
+4. On subsequent pushes, CI waits up to three minutes for Hostinger to serve the new build ID. It compares the live script, stylesheet, bot worker, favicon, Apple icon, manifest and sharing image with the tested files.
 
-1. Open [CI](https://github.com/jaa134/Botcade/actions/workflows/ci.yml). Select **Run workflow**, choose `main`, then select **publish**.
-2. After both test jobs pass, the workflow creates `production`. This first run skips the live check so you can connect the branch.
-3. Connect Hostinger’s Git deployment to the `production` branch. Enable automatic pulls there if you want Hostinger to pick up future releases.
+If the live check fails after publication, compare Hostinger’s most recent deployment with the latest commit on `production`. Check the automatic deployment setting, subdomain root and cache. To roll back a change, revert the source commit on `main` and let CI deploy the result.
 
-### Subsequent releases
-
-Set these repository variables under **Settings → Secrets and variables → Actions → Variables**.
-
-| Variable                | Purpose                                                                                                                                                           |
-| ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `HOSTINGER_URL`         | The HTTPS root of the deployed site. With this set, subsequent publishes check the live homepage, JavaScript, stylesheet and bot worker against the tested build. |
-| `HOSTINGER_AUTO_DEPLOY` | Set to `true` to publish after successful pushes to `main`. This also requires `HOSTINGER_URL`. Leave it unset to publish manually.                               |
-
-Pull requests run checks only. The workflow ignores pushes to `production`. To test the publishing logic without contacting GitHub or Hostinger, run `npm run test:deploy` against a temporary local Git repository.
+Run `npm run test:deploy` to test publishing against a temporary local Git repository without contacting GitHub or Hostinger.
