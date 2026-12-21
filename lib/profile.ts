@@ -1,10 +1,11 @@
 import { record, validState } from "./storage/validation";
 import { games, isSolo } from "./catalog";
 import type { Match } from "./games";
-import { bots, type GameId, type Result } from "./games/types";
+import { isBotSkill, type BotSkill, type GameId, type Result } from "./games/types";
 
-export type RecordEntry = { id: GameId; bot: number; result: NonNullable<Result> };
-export type Save = { state: Match; bot: number };
+export type Opponent = BotSkill | typeof soloSeat;
+export type RecordEntry = { id: GameId; bot: Opponent; result: NonNullable<Result> };
+export type Save = { state: Match; bot: Opponent };
 export type Profile = {
   name: string;
   color: string;
@@ -48,8 +49,8 @@ export function toggleFavorite(profile: Profile, id: GameId) {
 }
 
 const knownGame = (id: unknown): id is GameId => games.some((game) => id === game.id);
-const knownSeat = (id: GameId, index: unknown) =>
-  isSolo(id) ? index === soloSeat : bots.some((bot) => bot.skill === index);
+const knownSeat = (id: GameId, index: unknown): index is Opponent =>
+  isSolo(id) ? index === soloSeat : isBotSkill(index);
 
 export function isSave(key: string, value: unknown): value is Save {
   if (!record(value) || !record(value.state)) return false;

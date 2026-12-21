@@ -1,11 +1,14 @@
 import { newDeck, rank } from "../../../lib/games/cards";
 import { bots, winner, type Player, type Result } from "../../../lib/games/types";
 
-export type Blackjack = {
+type BlackjackTurn = { phase: "player" | "round"; turn: 1 } | { phase: "dealer" | "rival"; turn: 2 };
+function acting(phase: BlackjackTurn["phase"]): BlackjackTurn {
+  return phase === "player" || phase === "round" ? { phase, turn: 1 } : { phase, turn: 2 };
+}
+
+export type Blackjack = BlackjackTurn & {
   id: "blackjack";
-  turn: Player;
   result: Result;
-  phase: "player" | "rival" | "dealer" | "round";
   deal: number;
   stock: number[];
   hands: Record<Player, number[]>;
@@ -31,9 +34,8 @@ export function startBlackjack(deal = 1, scores = { 1: 0, 2: 0 }): Blackjack {
   const phase = natural(dealer) ? "dealer" : natural(hands[1]) ? "rival" : "player";
   return {
     id: "blackjack",
-    turn: phase === "player" ? 1 : 2,
+    ...acting(phase),
     result: null,
-    phase,
     deal,
     stock,
     hands,
@@ -54,8 +56,7 @@ export function playBlackjack(s: Blackjack, action: Action): Blackjack {
   const phase = done ? (p === 1 ? "rival" : "dealer") : s.phase;
   return {
     ...s,
-    phase,
-    turn: phase === "player" ? 1 : 2,
+    ...acting(phase),
     hands: { ...s.hands, [p]: cards },
     doubled: { ...s.doubled, [p]: action === "double" },
     stock: draw ? s.stock.slice(0, -1) : s.stock,

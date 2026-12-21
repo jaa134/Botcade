@@ -1,12 +1,13 @@
 <script setup lang="ts">
+  import { tableBots } from "~~/lib/games/seats";
   import { Play, Check } from "@lucide/vue";
-  import { tableBots } from "~/games/tricks/rules";
-  import { bots, type GameId } from "~~/lib/games/types";
+  import { bots, isBotSkill, type GameId } from "~~/lib/games/types";
   import { gameById } from "~~/lib/catalog";
   import { pairing, savedBot, type Profile } from "~~/lib/profile";
   const props = defineProps<{ game: GameId; profile: Profile }>();
   const emit = defineEmits<{ close: []; launch: [id: GameId, skill: number] }>();
-  const pendingBot = ref(savedBot(props.profile, props.game) ?? 2);
+  const saved = savedBot(props.profile, props.game);
+  const pendingBot = ref(isBotSkill(saved) ? saved : 2);
   const current = computed(() => gameById(props.game));
 </script>
 <template>

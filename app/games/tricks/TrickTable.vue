@@ -1,4 +1,5 @@
 <script setup lang="ts">
+  import { tableBots, seatName } from "~~/lib/games/seats";
   import { cardText, rank, suit, suits, symbols, label } from "~~/lib/games/cards";
   import {
     bid,
@@ -8,14 +9,12 @@
     passHearts,
     playTrick,
     trickMoves,
-    seatName,
     sitting,
     trickSuit,
     handSizes,
     legalPredictions,
     predictTricks,
     passSeats,
-    tableBots,
     type Tricks,
   } from "./rules";
   import { trickProgress, trickReport, trumpGuide } from "~~/lib/trickInfo";

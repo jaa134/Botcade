@@ -2,14 +2,14 @@ import { computed, ref, shallowRef, toRaw } from "vue";
 import type { GameRules, Match } from "../../lib/games";
 import { gameById, isSolo } from "../../lib/catalog";
 import type { GameId } from "../../lib/games/types";
-import { pairing, removeSave, soloSeat, type Profile } from "../../lib/profile";
+import { pairing, removeSave, soloSeat, type Profile, type Opponent } from "../../lib/profile";
 
 const undoLimit = 30;
 
 export function useMatch(profile: Profile) {
   const match = shallowRef<Match>();
   let activeRules: GameRules | undefined;
-  const skill = ref(2);
+  const skill = ref<Opponent>(2);
   const previous = shallowRef<Match[]>([]);
   const key = computed(() => (match.value ? pairing(match.value.id, skill.value) : ""));
   const undoAvailable = computed(() => previous.value.length > 0 && !match.value?.result);
@@ -22,7 +22,7 @@ export function useMatch(profile: Profile) {
     removeSave(profile, key.value);
   }
 
-  function open(id: GameId, opponent: number, rules: GameRules) {
+  function open(id: GameId, opponent: Opponent, rules: GameRules) {
     activeRules = rules;
     skill.value = isSolo(id) ? soloSeat : opponent;
     previous.value = [];

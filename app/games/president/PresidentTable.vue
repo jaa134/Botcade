@@ -1,7 +1,7 @@
 <script setup lang="ts">
+  import { seatName } from "~~/lib/games/seats";
   import { cardText, label, rank } from "~~/lib/games/cards";
   import { presidentPlay, presidentMoves, nextPresident, titles, type President } from "./rules";
-  import { seatName } from "~/games/tricks/rules";
   const props = defineProps<{ state: President; skill: number; hints: boolean }>();
   defineEmits<{ change: [state: President] }>();
   const selected = ref<number[]>([]);

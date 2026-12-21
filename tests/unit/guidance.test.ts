@@ -1,3 +1,4 @@
+import { seatAt, seatName } from "../../lib/games/seats";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { games } from "../../lib/catalog";
@@ -14,7 +15,6 @@ import {
   collectTrick,
   trickTotals,
   passSeats,
-  seatName,
   tally,
   legalPredictions,
   predictTricks,
@@ -97,7 +97,7 @@ test("A sitting partner's five cards do not delay progress or count a paused tri
   assert.match(roundReason(s, 2), /Dash called .+ alone/);
 });
 test("Euchre explains a stopped call, a successful call and both sweeps", () => {
-  const s = { ...startTricks("euchre"), trump: 1, maker: 1 };
+  const s: Tricks = { ...startTricks("euchre"), trump: 1, maker: 1 };
   for (const [n, alone, reason] of [
     [2, false, /defenders earn 2/],
     [3, false, /1 point/],
@@ -120,13 +120,13 @@ test("Hearts pass directions and penalty points are shown from the player's seat
   );
   const s = startTricks("hearts");
   assert.match(trickPrompt(s, 2)[1], /to Byte.+from Nova/);
-  const trick = [
+  const trick: Tricks["trick"] = [
     { seat: 0, card: 36 },
     { seat: 1, card: 39 },
     { seat: 2, card: 38 },
     { seat: 3, card: 0 },
   ];
-  const paused: Tricks = { ...s, phase: "collect", seat: 2, trick };
+  const paused: Tricks = { ...s, phase: "collect", turn: 2, seat: 2, trick };
   assert.equal(trickReport(paused, trick, 2)?.points, 14);
   assert.deepEqual(trickTotals(paused), [0, 0, 14, 0]);
 });
@@ -140,7 +140,7 @@ test("Oh Hell explains a blocked dealer bid only if it is in range", () => {
 });
 test("President records only the player's trade for each title", () => {
   for (let i = 0; i < 4; i++) {
-    const ranks = [0, 1, 2, 3].map((n) => (n + 4 - i) % 4);
+    const ranks = [0, 1, 2, 3].map((n) => seatAt(n + 4 - i));
     const s = startPresident(2, [0, 0, 0, 0], ranks);
     const trade = s.trade!;
     assert.equal(trade.partner, ranks[3 - i]);

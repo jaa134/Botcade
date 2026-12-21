@@ -70,3 +70,6 @@ export const bots = [
   },
 ] as const;
 export type Bot = (typeof bots)[number];
+
+export type BotSkill = Bot["skill"];
+export const isBotSkill = (value: unknown): value is BotSkill => bots.some((bot) => bot.skill === value);

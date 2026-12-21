@@ -1,6 +1,6 @@
+import { seatName } from "./games/seats";
 import { trickPrompt } from "./trickInfo";
 import type { Match } from "./games";
-import { seatName } from "../app/games/tricks/rules";
 import { face, rank, suits } from "./games/cards";
 import { eightsMoves } from "../app/games/eights/rules";
 import { position } from "../app/games/fleet/rules";

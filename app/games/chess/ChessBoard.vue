@@ -9,6 +9,7 @@
   const moves = computed(() =>
     props.state.turn === 1 && !props.state.result ? chess.value.moves({ verbose: true }) : [],
   );
+  const names: Record<string, string> = { q: "Queen", b: "Bishop", n: "Knight", r: "Rook" };
   const promotions = ref<Move[]>([]);
   watch(
     () => props.state,
@@ -39,7 +40,7 @@
       <button
         v-for="m in promotions"
         :key="m.san"
-        :aria-label="({ q: 'Queen', r: 'Rook', b: 'Bishop', n: 'Knight' } as Record<string, string>)[m.promotion!]"
+        :aria-label="names[m.promotion!]"
         @click="emit('change', playChess(state, m.san))"
       >
         <ChessPiece

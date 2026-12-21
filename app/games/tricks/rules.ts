@@ -1,17 +1,19 @@
+import { seatAt, type Seat, tableBots } from "../../../lib/games/seats";
 import { bots, pick, winner, type Player, type Result } from "../../../lib/games/types";
 import { best, erratic, exclude, newDeck, rank, sorted, suit, suits } from "../../../lib/games/cards";
 
-export type Play = { seat: number; card: number };
-type Phase = "predict" | "pass" | "order" | "call" | "discard" | "play" | "collect" | "round";
-export type Tricks = {
+export type Play = { seat: Seat; card: number };
+type TrickTurn =
+  | { phase: "round"; turn: 1 }
+  | { phase: "collect"; turn: 2 }
+  | { phase: "predict" | "pass" | "order" | "call" | "discard" | "play"; turn: Player };
+export type Tricks = TrickTurn & {
   id: "hearts" | "euchre" | "ohhell";
   bids: number[];
-  turn: Player;
   result: Result;
-  seat: number;
-  dealer: number;
+  seat: Seat;
+  dealer: Seat;
   hands: number[][];
-  phase: Phase;
   deal: number;
   trick: Play[];
   previous: Play[];
@@ -21,7 +23,7 @@ export type Tricks = {
   heartsBroken: boolean;
   up: number;
   trump: number;
-  maker: number;
+  maker: Seat | -1;
   alone: boolean;
   passed: number[];
 };
@@ -86,18 +88,12 @@ export function passSeats(s: Tricks) {
   return { to: offset, from: (4 - offset) % 4, direction: directions[s.deal % 4]! };
 }
 export const team = (seat: number) => seat % 2;
-export function tableBots(skill: number) {
-  return [bots[skill]!, bots[skill ^ 1]!, bots[skill >= 3 ? skill - 2 : skill + 2]!];
+function active(s: Tricks, position: number, phase: TrickTurn["phase"]): Tricks {
+  const seat = seatAt(position);
+  if (phase === "round") return { ...s, seat, phase, turn: 1 };
+  if (phase === "collect") return { ...s, seat, phase, turn: 2 };
+  return { ...s, seat, phase, turn: seat === 0 ? 1 : 2 };
 }
-export function seatName(seat: number, skill: number) {
-  return seat === 0 ? "You" : tableBots(skill)[seat - 1]!.name;
-}
-const active = (s: Tricks, seat: number, phase: Phase): Tricks => ({
-  ...s,
-  phase,
-  seat,
-  turn: phase === "collect" ? 2 : phase === "round" || seat === 0 ? 1 : 2,
-});
 export function startTricks(id: Tricks["id"], deal = 0, scores = [0, 0, 0, 0]): Tricks {
   const hearts = id === "hearts";
   const deck = newDeck(id === "euchre" ? 9 : 2);
@@ -109,7 +105,7 @@ export function startTricks(id: Tricks["id"], deal = 0, scores = [0, 0, 0, 0]): 
     turn: 1,
     result: null,
     seat: 0,
-    dealer: (3 + deal) % 4,
+    dealer: seatAt(3 + deal),
     hands,
     phase: "pass",
     trick: [],

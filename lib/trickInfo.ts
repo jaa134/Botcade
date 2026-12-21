@@ -1,9 +1,9 @@
+import { seatName } from "./games/seats";
 import { cardText, suit, suits, symbols } from "./games/cards";
 import {
   passSeats,
   handSizes,
   penalty,
-  seatName,
   sitting,
   team,
   trickMoves,

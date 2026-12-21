@@ -1,5 +1,6 @@
 <script setup lang="ts">
-  import { tableBots, trickTotals, type Tricks } from "~/games/tricks/rules";
+  import { tableBots } from "~~/lib/games/seats";
+  import { trickTotals, type Tricks } from "~/games/tricks/rules";
   import type { President } from "~/games/president/rules";
   const props = defineProps<{ state: Tricks | President; skill: number; color: string; player: string }>();
   const totals = computed(() => (props.state.id === "hearts" ? trickTotals(props.state) : []));

@@ -1,12 +1,10 @@
-import { pick, type Player, type Result } from "../../../lib/games/types";
+import { pick, type Result } from "../../../lib/games/types";
 export const signs = ["Rock", "Paper", "Scissors"];
 export type Throw = { human: number; bot: number; result: NonNullable<Result> };
-export type Rps = {
+export type Rps = ({ turn: 1; pending: null } | { turn: 2; pending: number }) & {
   id: "rps";
-  turn: Player;
   result: Result;
   rounds: Throw[];
-  pending: number | null;
   score: number[];
 };
 export function startRps(): Rps {

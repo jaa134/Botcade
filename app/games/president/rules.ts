@@ -1,5 +1,5 @@
 import { best, newDeck, rank } from "../../../lib/games/cards";
-import { tableBots } from "../tricks/rules";
+import { tableBots, seatAt, type Seat } from "../../../lib/games/seats";
 import { pick, winner, type Player, type Result } from "../../../lib/games/types";
 
 export const titles = ["President", "Vice president", "Citizen", "Rookie"];
@@ -9,21 +9,21 @@ export type President = {
   result: Result;
   phase: "play" | "round";
   deal: number;
-  seat: number;
+  seat: Seat;
   hands: number[][];
   pile: number[];
-  leader: number;
+  leader: Seat;
   passed: number[];
-  order: number[];
+  order: Seat[];
   scores: number[];
-  ranks: number[];
-  trade?: { gave: number[]; received: number[]; partner: number };
-  last: { seat: number; cards: number[] } | null;
+  ranks: Seat[];
+  trade?: { gave: number[]; received: number[]; partner: Seat };
+  last: { seat: Seat; cards: number[] } | null;
 };
 export const power = (card: number) => (rank(card) === 2 ? 15 : rank(card));
 const sortHand = (hand: number[]) => hand.sort((a, b) => power(a) - power(b) || a - b);
 const threeClubs = 1;
-export function startPresident(deal = 1, scores = [0, 0, 0, 0], ranks: number[] = []): President {
+export function startPresident(deal = 1, scores = [0, 0, 0, 0], ranks: Seat[] = []): President {
   const deck = newDeck();
   const hands = Array.from({ length: 4 }, () => sortHand(deck.splice(0, 13)));
   // The previous winners trade their lowest cards for the others' highest.
@@ -42,7 +42,7 @@ export function startPresident(deal = 1, scores = [0, 0, 0, 0], ranks: number[] 
       sortHand(high);
     }
   }
-  const seat = ranks[3] ?? hands.findIndex((h) => h.includes(threeClubs));
+  const seat = ranks[3] ?? seatAt(hands.findIndex((h) => h.includes(threeClubs)));
   return {
     id: "president",
     deal,
@@ -95,8 +95,8 @@ export function presidentPlay(s: President, cards: number[]): President {
   const passed = pass ? [...s.passed, s.seat] : s.passed;
   const next = { ...s, hands, leader, passed, order, pile: pass ? s.pile : cards, last: { seat: s.seat, cards } };
   if (order.length === 3) {
-    const ranking = [...order, hands.findIndex((h) => h.length)];
-    const scores = s.scores.map((n, i) => n + 3 - ranking.indexOf(i));
+    const ranking = [...order, seatAt(hands.findIndex((h) => h.length))];
+    const scores = s.scores.map((n, i) => n + 3 - ranking.indexOf(seatAt(i)));
     return {
       ...next,
       seat: 0,
@@ -107,10 +107,10 @@ export function presidentPlay(s: President, cards: number[]): President {
       result: s.deal === 4 ? winner(scores[0]!, Math.max(...scores.slice(1))) : null,
     };
   }
-  const around = [1, 2, 3, 4].map((n) => (s.seat + n) % 4);
+  const around = [1, 2, 3, 4].map((n) => seatAt(s.seat + n));
   const challenger = around.find((i) => hands[i]!.length && !passed.includes(i) && i !== leader);
   const clear = challenger === undefined;
-  const seat = challenger ?? [0, 1, 2, 3].map((n) => (leader + n) % 4).find((i) => hands[i]!.length)!;
+  const seat = challenger ?? [0, 1, 2, 3].map((n) => seatAt(leader + n)).find((i) => hands[i]!.length)!;
   return {
     ...next,
     seat,

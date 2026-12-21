@@ -1,5 +1,6 @@
 <script setup lang="ts">
-  import { nextDeal, seatName, handSizes, type Tricks } from "./rules";
+  import { seatName } from "~~/lib/games/seats";
+  import { nextDeal, handSizes, type Tricks } from "./rules";
   import { suits } from "~~/lib/games/cards";
   import { roundReason, trickReport } from "~~/lib/trickInfo";
   const props = defineProps<{ state: Tricks; skill: number }>();

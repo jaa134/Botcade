@@ -1,7 +1,7 @@
 <script setup lang="ts">
   import type { Component } from "vue";
   import { gameById, games, isSolo, competitiveGames } from "~~/lib/catalog";
-  import { bots, pick, type GameId } from "~~/lib/games/types";
+  import { bots, pick, isBotSkill, type GameId } from "~~/lib/games/types";
   import type { Match } from "~~/lib/games";
   import { pairing, savedBot, soloSeat, toggleFavorite } from "~~/lib/profile";
 
@@ -45,7 +45,7 @@
     },
     move,
   );
-  const bot = computed(() => bots[skill.value]);
+  const bot = computed(() => (skill.value === soloSeat ? undefined : bots[skill.value]));
 
   function move(state: Match) {
     if (!match.value || loading.value) return;
@@ -98,7 +98,7 @@
     const parts = /^([a-z]+)(?:-(\d+))?$/.exec(hash);
     const game = games.find((g) => g.id === parts?.[1]);
     const opponent = game && isSolo(game.id) ? soloSeat : Number(parts?.[2]);
-    if (game && (opponent === soloSeat || bots[opponent])) {
+    if (game && (opponent === soloSeat || isBotSkill(opponent))) {
       const entry = gameById(game.id);
       loading.value = true;
       try {

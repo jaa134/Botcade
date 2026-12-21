@@ -1,3 +1,4 @@
+import type { Opponent } from "../../lib/profile";
 import type { Match } from "../../lib/games";
 
 const workerTimeout = 15_000;
@@ -26,7 +27,7 @@ function thinkingTime(state: Match) {
 
 export function useBotTurn(
   match: Ref<Match | undefined>,
-  skill: Ref<number>,
+  skill: Ref<Opponent>,
   paused: () => boolean,
   commit: (state: Match) => void,
 ) {
