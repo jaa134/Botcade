@@ -102,9 +102,9 @@ test.describe("responsive layout", () => {
     await checkLayout(page, "profile editor");
   });
 
-  test("the full board stays visible when a phone rotates", async ({ page }) => {
-    await library(page);
-    for (const id of ["checkers", "four", "tic", "chess", "reversi", "mancala", "boxes", "minesweeper"]) {
+  for (const id of ["checkers", "four", "tic", "chess", "reversi", "mancala", "boxes", "minesweeper"]) {
+    test(`the full ${id} board stays visible when a phone rotates`, async ({ page }) => {
+      await library(page);
       await page.setViewportSize({ width: 375, height: 667 });
       await page.locator("." + id + "-card .pick-game").click();
       if (id !== "minesweeper") await button(page, "Start game").click();
@@ -125,28 +125,30 @@ test.describe("responsive layout", () => {
         const bounds = await board.boundingBox();
         expect(bounds!.width, context).toBeGreaterThanOrEqual(width < height ? 250 : 220);
       }
-      await page.getByRole("navigation").getByText("Games").click();
-    }
-  });
-
-  for (const width of [320, 390, 841, 1366]) {
-    test("all games fit at " + width + "px with the longest player name", async ({ page }) => {
-      test.setTimeout(60_000);
-      await page.setViewportSize({ width, height: width === 841 ? 420 : 800 });
-      await library(page);
-      await setName(page, "WWWWWWWWWWWWWWWW");
-      for (const game of games) {
-        await page.locator("." + game.id + "-card .pick-game").click();
-        if (!isSolo(game.id)) {
-          await page.locator(".choices").getByText("Sprout").click();
-          await button(page, "Start game").click();
-        }
-        await expect(page.locator(".match-header h1")).toHaveText(game.title);
-        await expect(button(page, "Restart")).toBeVisible();
-        await checkLayout(page, game.title + " " + width);
-        await page.getByRole("navigation").getByText("Games").click();
-      }
     });
+  }
+
+  // Separate categories so slow browser runs don't share one timeout across the whole library.
+  for (const [category, group] of Map.groupBy(games, (game) => game.category)) {
+    for (const width of [320, 390, 841, 1366]) {
+      test(`${category} games fit at ${width}px with the longest player name`, async ({ page }) => {
+        test.setTimeout(60_000);
+        await page.setViewportSize({ width, height: width === 841 ? 420 : 800 });
+        await library(page);
+        await setName(page, "WWWWWWWWWWWWWWWW");
+        for (const game of group) {
+          await page.locator("." + game.id + "-card .pick-game").click();
+          if (!isSolo(game.id)) {
+            await page.locator(".choices").getByText("Sprout").click();
+            await button(page, "Start game").click();
+          }
+          await expect(page.locator(".match-header h1")).toHaveText(game.title);
+          await expect(button(page, "Restart")).toBeVisible();
+          await checkLayout(page, game.title + " " + width);
+          await page.getByRole("navigation").getByText("Games").click();
+        }
+      });
+    }
   }
 });
 
