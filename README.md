@@ -28,7 +28,7 @@ Choose a game and an opponent, or hit **Quick play** for a surprise matchup. Eac
 
 In Blackjack, **Sprout** stands on a ten and a six. **Dash** takes another card. Each bot plays in its own style, even when three of them join you for Hearts.
 
-Open **How to play** to pause the bots and see your options. The [player guide](docs/playing.md) covers scoring, hints and saved games.
+Open **How to play** to pause the bots and see your options. The [player guide](docs/playing.md) covers scoring, hints, [keyboard controls](docs/playing.md#keyboard-controls) and [saved games](docs/playing.md#saved-games).
 
 ## Run locally
 

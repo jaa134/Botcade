@@ -6,6 +6,10 @@ Choose a game and a bot, or select **Quick play** for a random competitive match
 
 Open **How to play** for the goal, rules and current decision. Opening a dialog pauses the bots. Turn on **Settings → Show legal moves** to see move markers and previews where available.
 
+## Keyboard controls
+
+Press **Tab** to enter a board. Use the **arrow keys** to move between available squares, pits or edges, **Home** or **End** to jump to the first or last choice, and **Enter** or **Space** to play. Press **Tab** again to leave the board. In Chess and Checkers, choose a piece first and then its destination. **Escape** closes a dialog and returns focus to the button that opened it.
+
 ## Choose an opponent
 
 Two bots share each difficulty level. Their choices can differ even when they hold the same cards.
@@ -93,6 +97,8 @@ Start with seven cards. Match rank or suit, or play an eight to change the suit.
 ## Saved games
 
 Each game and opponent pairing has a separate save. Solo games each have their own save too. Random deals, racks and fleet layouts are saved before the first move. You can even return to a partially rolled hand of Five Dice.
+
+Changes to favorites, preferences and saved matches appear in other tabs on the same site. If you open the same match twice, the tab where you play continues the game. The other tab returns to the library so it cannot overwrite your move.
 
 **Undo** goes back up to 30 decisions since opening the current match. It works in Checkers, Chess, Four in a Row, Tic-Tac-Toe, Reversi, Mancala, Dots & Boxes, FreeCell and Solitaire. A sequence of forced jumps counts as one decision.
 
