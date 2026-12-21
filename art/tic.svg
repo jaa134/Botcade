@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 174" stroke="#24213b" stroke-linecap="round" stroke-linejoin="round" fill="none">
+ <defs>
+  <g id="x">
+   <path id="cross" d="M-11 -11L11 11M-11 11L11 -11"/>
+   <use href="#cross" y="2" stroke-width="15"/>
+   <use href="#cross" stroke-width="14"/>
+   <use href="#cross" stroke="#ff665a" stroke-width="8"/>
+   <path d="M-11 -12l6 6" stroke="white" opacity=".65" stroke-width="2.6"/>
+  </g>
+  <g id="o" stroke-width="14">
+   <circle cy="2" r="12.8"/><circle r="12.8"/>
+   <circle r="12.8" stroke="#ffe067" stroke-width="8"/>
+   <path d="M-12 -5Q-9 -12 -3 -13" stroke="white" stroke-width="3"/>
+  </g>
+ </defs>
+ <g transform="translate(120 88) rotate(-10) scale(.95)">
+  <path d="M-24 -65L-24 66M23 -67L23 66M-70 -23H70M-70 23H70" stroke="#357c76" opacity=".28" stroke-width="7" transform="translate(1 5)"/>
+  <path d="M-24 -65L-24 66M23 -67L23 66M-70 -23H70M-70 23H70" stroke-width="6.6"/>
+  <use href="#x" x="-49" y="-47"/><use href="#o" x="0" y="-47"/>
+  <use href="#x"/><use href="#o" x="48"/>
+  <use href="#o" x="-49" y="47"/><use href="#x" x="48" y="47"/>
+ </g>
+ <path d="M45 122Q43 135 33 136Q43 137 45 150Q47 137 57 136Q47 135 45 122M180 34Q178 46 169 47Q178 48 180 60Q182 48 191 47Q182 46 180 34" stroke="none" fill="white"/>
+ <path d="M195 110l10 -5m-10 -6 5 -8" stroke-width="3.5"/>
+</svg>

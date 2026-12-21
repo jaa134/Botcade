@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 174" stroke="#21213b" stroke-linejoin="round" stroke-linecap="round" stroke-width="3.5">
+  <defs>
+    <g id="black" stroke-width="2.65">
+      <circle cy="2" r="12" fill="#26223d"/>
+      <circle r="11.8" fill="#474562"/>
+      <path d="M-7 -3 Q-5 -8 1 -8" fill="none" stroke="#8887ab" stroke-width="2.3"/>
+    </g>
+    <g id="white" stroke-width="2.65">
+      <circle cy="2" r="12" fill="#c7c3e5"/>
+      <circle r="11.8" fill="#fffef9"/>
+      <path d="M-5 6Q4 12 8 1" stroke="#dfddef" fill="none" stroke-width="2.3"/>
+    </g>
+    <path id="star" d="M0 -14 Q2 -2 12 0 Q2 2 0 14 Q-2 2 -12 0 Q-2 -2 0 -14" fill="#fff" stroke="none"/>
+  </defs>
+  <ellipse cx="122" cy="144" rx="84" ry="11" fill="#468d78" opacity=".28" stroke="none"/>
+  <g transform="translate(116 84) rotate(10) skewX(-4) scale(1 .86)">
+    <rect x="-65" y="-58" width="130" height="133" rx="11" fill="#287d71" stroke-width="4.4"/>
+    <rect x="-65" y="-66" width="130" height="132" rx="10" fill="#59c997" stroke-width="4.4"/>
+    <path d="M-60 22V-55Q-60 -61 -53 -61H49" stroke="#a1f5c8" stroke-width="3" fill="none"/>
+    <path d="M-56 -56H56V56H-56Z M-56 -28H56M-56 0H56M-56 28H56M-28 -56V56M0 -56V56M28 -56V56" stroke-width="2.6" fill="#48b88a"/>
+    <use href="#white" x="-14" y="-43"/><use href="#black" x="14" y="-43"/>
+    <use href="#black" x="-42" y="-15"/><use href="#white" x="-14" y="-15"/><use href="#black" x="14" y="-15"/>
+    <use href="#black" x="-14" y="13"/><use href="#white" x="14" y="13"/><use href="#black" x="42" y="13"/>
+    <use href="#white" x="-14" y="41"/><use href="#black" x="14" y="41"/>
+  </g>
+  <g transform="translate(170 123) rotate(31)">
+    <ellipse cx="-8" rx="21" ry="27" fill="#2e2a49"/>
+    <ellipse rx="21" ry="27" fill="#494663"/>
+    <path d="M-14 -5Q-13 -17 -5 -20" stroke="#9896b3" fill="none" stroke-width="4"/>
+  </g>
+  <g transform="translate(141 135) rotate(-12)">
+    <ellipse cy="7" rx="26" ry="12.5" fill="#cbc6e9"/>
+    <ellipse rx="26" ry="12.5" fill="#fff"/>
+    <path d="M-16 4Q-4 11 12 6" stroke="#e1dff1" fill="none" stroke-width="3"/>
+  </g>
+  <use href="#star" x="36" y="71"/><use href="#star" transform="translate(201 96) scale(.76)"/>
+  <path d="M46 37l7 6M63 36l-1 -10" fill="none"/>
+</svg>

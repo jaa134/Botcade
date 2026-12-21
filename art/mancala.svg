@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 174" stroke="#29203b" stroke-linejoin="round" stroke-linecap="round" stroke-width="3.7">
+  <defs>
+    <g id="gem">
+      <circle r="6.7" fill="currentColor" stroke-width="2.1"/>
+      <path d="M-3 -1Q-3 -3 -1 -3" fill="none" stroke="white" stroke-width="2"/>
+    </g>
+    <g id="pit">
+      <ellipse rx="10.3" ry="14.2" fill="#99502e" stroke-width="2.7"/>
+      <path d="M-9 7Q-2 22 8 10" stroke="#ffdd90" stroke-width="2.5" fill="none"/>
+    </g>
+    <g id="row">
+      <use href="#pit" x="-57.5"/><use href="#pit" x="-34.5"/><use href="#pit" x="-11.5"/>
+      <use href="#pit" x="11.5"/><use href="#pit" x="34.5"/><use href="#pit" x="57.5"/>
+    </g>
+    <g id="store">
+      <rect x="-11" y="-32" width="22" height="64" rx="11" stroke-width="3" fill="#945233"/>
+      <use href="#gem" y="-10" x="2" color="#ffcd4c"/>
+      <use href="#gem" y="1" x="-3" color="#fa6357"/>
+      <use href="#gem" y="12" x="3" color="#55dfb5"/>
+      <use href="#gem" y="23" x="-1" color="#63bbff"/>
+    </g>
+  </defs>
+  <ellipse cx="121" cy="140" rx="90" ry="11" stroke="none" fill="#aa4a72" opacity=".26"/>
+  <g transform="translate(114 86) rotate(-13) skewX(-7) scale(.89 .94)">
+    <rect x="-101" y="-35" width="202" height="90" rx="20" stroke-width="4.2" fill="#bf6b3e"/>
+    <path d="M-86 46v5m10 -6v7M79 43v7M85 43v5" stroke="#ffc16d" stroke-width="3"/>
+    <rect x="-101" y="-45" width="202" height="90" rx="20" fill="#f8ad5a" stroke-width="4.3"/>
+    <path d="M-95 -20Q-95 -39 -79 -39H49M60 -39H70M-94 -9v9" stroke="#ffe7a8" stroke-width="4" fill="none"/>
+    <use href="#store" x="-83"/><use href="#store" x="83" transform="rotate(180 83 0)"/>
+    <use href="#row" y="-18"/><use href="#row" y="18"/>
+    <use href="#gem" x="-57" y="-14" color="#50e1be"/>
+    <use href="#gem" x="-35" y="-14" color="#a28aff"/><use href="#gem" x="-33" y="-25" color="#ffe05b"/>
+    <use href="#gem" x="12" y="-14" color="#ff6357"/>
+    <use href="#gem" x="34" y="-14" color="#56baff"/><use href="#gem" x="36" y="-25" color="#56ddb2"/>
+    <use href="#gem" x="-57" y="22" color="#ffdf4c"/><use href="#gem" x="-58" y="11" color="#f96858"/>
+    <use href="#gem" x="-12" y="22" color="#55b7ff"/><use href="#gem" x="-10" y="11" color="#ff6655"/>
+    <use href="#gem" x="11" y="22" color="#55ddb7"/>
+    <use href="#gem" x="35" y="22" color="#ffdf4c"/>
+    <use href="#gem" x="58" y="21" color="#9884ff"/><use href="#gem" x="57" y="10" color="#48c7fd"/>
+  </g>
+  <use href="#gem" transform="translate(149 136) scale(1.55)" color="#ffcd40"/>
+  <use href="#gem" transform="translate(182 125) scale(2.25)" color="#65c2ff"/>
+  <use href="#gem" transform="translate(163 140) scale(1.85)" color="#ff695a"/>
+  <path d="M46 21Q48 33 57 34Q48 36 46 47Q44 36 35 34Q44 33 46 21M210 102Q212 111 220 112Q212 113 210 122Q208 113 200 112Q208 111 210 102" fill="white" stroke="none"/>
+  <path d="M82 37l-6 -8m17 6 1 -10"/>
+</svg>
