@@ -1,0 +1,126 @@
+.squared {
+  background: #332e4c;
+  grid-template-columns: repeat(8, 1fr);
+  grid-template-rows: repeat(8, 1fr);
+  padding: clamp(6px, 1vw, 12px);
+  border-radius: 14px;
+  max-width: min(70vh, 590px);
+}
+.squared button {
+  background: #f9f4ee;
+}
+.squared .dark {
+  background: #9e90cb;
+}
+.checkers .dark {
+  background: #a28b86;
+}
+.checkers button:not(.dark) {
+  background: #ffebd9;
+}
+.squared button.previous {
+  box-shadow: inset 0 0 0 50px #ffe05266;
+}
+.squared button.chosen,
+.squared button.capture {
+  background: #ffcb74;
+}
+.squared button.check {
+  background: #fa7167;
+}
+.squared button:enabled:hover {
+  box-shadow: inset 0 0 0 60px #a7aff35c;
+}
+.squared button.legal:after {
+  content: "";
+  width: 28%;
+  height: 28%;
+  background: #35255788;
+  border-radius: 50%;
+  position: absolute;
+}
+.squared button.legal:has(svg):after {
+  background: none;
+  width: 82%;
+  height: 82%;
+  border: 4px solid #b14b7e;
+}
+.squared .rank,
+.squared .file {
+  display: block;
+  position: absolute;
+  font-size: clamp(8px, 2cqw, 12px);
+  color: #5b4b80;
+  line-height: 1;
+  font-weight: 750;
+}
+.squared .rank {
+  left: 4%;
+  top: 5%;
+}
+.squared .file {
+  right: 4%;
+  bottom: 4%;
+}
+.squared .dark small {
+  color: #fff;
+}
+.chess button svg {
+  width: 87%;
+  height: 87%;
+  filter: drop-shadow(0 2px 0 #20193825);
+}
+.chess button:enabled:hover svg,
+.checkers button:enabled:hover .checker {
+  transform: translateY(-2px);
+}
+.checker {
+  display: grid;
+  place-items: center;
+  width: 77%;
+  height: 77%;
+  border-radius: 50%;
+  background: #37324d;
+  border: 2px solid #1c182d;
+  box-shadow:
+    inset 0 2px #ffffff42,
+    0 3px #211c36,
+    0 5px 5px #36314a50;
+  position: relative;
+}
+.checker:before {
+  position: absolute;
+  content: "";
+  width: 67%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 2px solid #1c152e69;
+}
+.checker.coral {
+  background: #ff6956;
+  box-shadow:
+    inset 0 2px #ffffff50,
+    0 3px #952e30,
+    0 5px 5px #36314a50;
+  border-color: #af3538;
+}
+.checker svg {
+  width: 52%;
+  height: 52%;
+  fill: gold;
+  color: #51283c;
+  z-index: 1;
+}
+.promote {
+  display: flex;
+}
+.promote button {
+  width: 25%;
+  padding: 5px;
+}
+.promote button:hover {
+  background: var(--lav);
+}
+.promote svg {
+  width: 100%;
+}

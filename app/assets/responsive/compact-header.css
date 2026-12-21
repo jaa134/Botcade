@@ -1,0 +1,61 @@
+/* Keep all navigation on one row when a short screen needs the room for play. */
+@media (max-width: 560px) and (max-height: 740px), (max-width: 950px) and (max-height: 500px) {
+  .in-match {
+    .header-row {
+      grid-template-columns: auto 1fr auto;
+      grid-template-rows: 56px;
+      height: auto;
+      width: 94%;
+    }
+    nav {
+      grid-column: 2;
+      grid-row: 1;
+      justify-self: center;
+      width: min(100%, 300px);
+      gap: 0;
+    }
+    nav button {
+      flex: 1;
+      font-size: 14px;
+      padding: 0 4px;
+      gap: 6px;
+    }
+    .brand {
+      font-size: 23px;
+      gap: 5px;
+    }
+    .brand img {
+      width: 33px;
+    }
+    .utilities {
+      gap: 4px;
+    }
+    .profile-link {
+      margin-left: 0;
+    }
+  }
+  .in-match + main.wrap {
+    padding-top: 8px;
+  }
+}
+@media (max-width: 560px) and (max-height: 740px) {
+  .in-match {
+    .brand {
+      width: 40px;
+      height: 44px;
+      font-size: 0;
+      gap: 0;
+    }
+    nav button .lucide {
+      display: none;
+    }
+    nav button {
+      font-size: clamp(13px, 3.8vw, 15px);
+    }
+  }
+}
+@media (min-width: 561px) and (max-width: 950px) and (max-height: 500px) {
+  .in-match + main.wrap {
+    width: 94%;
+  }
+}
