@@ -14,7 +14,7 @@
     passSeats,
     type Tricks,
   } from "./rules";
-  import { trickProgress } from "~~/lib/trickInfo";
+  import { trickProgress } from "./match";
   const props = defineProps<{ state: Tricks; skill: number; hints: boolean; pauseAfterTrick: boolean }>();
   const emit = defineEmits<{ change: [state: Tricks] }>();
   const passing = ref<number[]>([]);

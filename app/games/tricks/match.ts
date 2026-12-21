@@ -1,5 +1,5 @@
-import { seatName } from "./games/seats";
-import { cardText, suit, suits, symbols } from "./games/cards";
+import { seatName } from "../../../lib/games/seats";
+import { cardText, suit, suits, symbols } from "../../../lib/games/cards";
 import {
   passSeats,
   handSizes,
@@ -11,7 +11,7 @@ import {
   winningPlay,
   type Tricks,
   type Play,
-} from "../app/games/tricks/rules";
+} from "./rules";
 
 export function trickProgress(s: Tricks) {
   const size = s.id === "hearts" ? 13 : s.id === "ohhell" ? handSizes[s.deal]! : 5;
@@ -167,3 +167,5 @@ export function trickPrompt(s: Tricks, skill: number): [string, string] {
     return ["Your turn", "No " + led + ". Avoid penalty cards on the first trick."];
   return ["Your turn", "No " + led + " in hand. Play any card."];
 }
+
+export { startTricks } from "./rules";

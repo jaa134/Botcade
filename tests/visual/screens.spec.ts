@@ -50,6 +50,7 @@ for (const [device, viewport] of Object.entries({
           await restoreProfile(page, profile);
           await page.goto("/#euchre-2");
           await expect(page.locator(".card-rack .playing-card")).toHaveCount(5);
+          await expect(page.locator(".scoreboard")).toBeAttached();
         }
         await page.evaluate(async () => {
           await document.fonts.ready;

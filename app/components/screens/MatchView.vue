@@ -5,11 +5,12 @@
   import { bots } from "~~/lib/games/types";
   import type { Match } from "~~/lib/games";
   import type { Profile } from "~~/lib/profile";
-  import { matchInfo } from "~~/lib/matchInfo";
+  import type { MatchInfo } from "~~/lib/matchInfo";
 
   const props = defineProps<{
     match: Match;
     board: Component;
+    info: MatchInfo;
     profile: Profile;
     skill: number;
     botError: boolean;
@@ -51,7 +52,6 @@
   });
   const solo = computed(() => isSolo(game.value));
   const current = computed(() => gameById(game.value));
-  const info = computed(() => matchInfo(props.match, props.skill));
   const inputs = computed(() => {
     const options = {
       name: bot.value?.name,
@@ -98,7 +98,7 @@
             <strong>Solo</strong><small>{{ match.moves }} {{ match.moves === 1 ? "move" : "moves" }}</small>
           </div>
         </div>
-        <TrickScore
+        <LazyTrickScore
           v-else-if="
             match.id === 'hearts' || match.id === 'euchre' || match.id === 'ohhell' || match.id === 'president'
           "

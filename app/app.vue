@@ -28,7 +28,17 @@
       navigate("games");
     }
   });
-  const { match, skill, key: activePair, open: openMatch, restart, commit, undo, undoAvailable } = useMatch(profile);
+  const {
+    match,
+    info,
+    skill,
+    key: activePair,
+    open: openMatch,
+    restart,
+    commit,
+    undo,
+    undoAvailable,
+  } = useMatch(profile);
   const { audioReady, sound, playMove } = useGameSound(profile);
   const { botError, retry } = useBotTurn(
     match,
@@ -177,7 +187,8 @@
       @launch="launch"
     />
     <LazyMatchView
-      v-else-if="board && match"
+      v-else-if="board && match && info"
+      :info="info"
       :board="board"
       :match="match"
       :profile="profile"
@@ -217,9 +228,9 @@
     @save="saveProfile"
   />
   <LazyRulesDialog
-    v-else-if="panel === 'rules' && match"
+    v-else-if="panel === 'rules' && match && info"
     :match="match"
-    :skill="skill"
+    :info="info"
     @close="panel = null"
   />
   <RestartDialog

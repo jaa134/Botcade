@@ -1,8 +1,5 @@
-import type { Match } from "./games";
+import type { Match, Prompt } from "./games";
 import { bots } from "./games/types";
-import { combos, total } from "../app/games/dice/rules";
-import { movesFor } from "../app/games/checkers/rules";
-import { tableInfo } from "./tableInfo";
 
 function scoreboard(s: Match) {
   if (s.id === "checkers")
@@ -23,7 +20,7 @@ function scoreLabel(value: number, unit: string) {
   return value + " " + (value === 1 ? unit : plural);
 }
 
-export function matchInfo(s: Match, skill: number) {
+export function matchInfo(s: Match, skill: number, prompt: Prompt = null) {
   if (s.id === "minesweeper" || s.id === "solitaire" || s.id === "freecell") {
     const field = s.id === "minesweeper";
     const status =
@@ -53,14 +50,13 @@ export function matchInfo(s: Match, skill: number) {
     ...counts,
     labels: counts.values.map((value) => scoreLabel(value, counts.unit)),
   };
-  const table = tableInfo(s, skill);
-  if (table) {
-    const [status, message] = table;
+  if (Array.isArray(prompt)) {
+    const [status, message] = prompt;
     return { status, message, score, wide: true };
   }
   return {
     status: headline(s, name),
-    message: instruction(s, name, counts),
+    message: prompt ?? instruction(s, name, counts),
     score,
     wide: s.id === "dice" || s.id === "mancala",
   };
@@ -95,7 +91,6 @@ function instruction(s: Match, name: string, score: ReturnType<typeof scoreboard
       const direction = distance === 1 ? "across" : distance === (s.id === "tic" ? 3 : 7) ? "vertically" : "diagonally";
       return (s.id === "tic" ? "Three" : "Four") + " in a row " + direction + ".";
     }
-    if (s.id === "dice") return "You " + total(s.scores[1]) + " · " + name + " " + total(s.scores[2]);
     if (score)
       return s.id === "mancala"
         ? "All remaining stones went to their owners."
@@ -103,18 +98,6 @@ function instruction(s: Match, name: string, score: ReturnType<typeof scoreboard
           ? "Neither side can place another disc."
           : "All 16 boxes are claimed.";
   }
-  if (s.id === "dice" && s.turn === 2 && s.rolls) return name + " rolled " + s.rolls + " of 3.";
-  if (s.id === "dice" && s.turn === 1 && s.rolls)
-    return "Round " + (s.scores[1].filter((n) => n !== null).length + 1) + " of " + combos.length;
-  if (s.id === "dice" && s.last)
-    return (
-      (s.last.player === 1 ? "You" : name) +
-      " scored " +
-      s.last.pts +
-      " for " +
-      combos[s.last.combo]!.toLowerCase() +
-      "."
-    );
   if (s.id === "reversi") {
     if (s.passed) return s.passed === 1 ? "No moves left for you this turn." : name + " has no legal move.";
     if (s.last !== -1)
@@ -136,14 +119,11 @@ function instruction(s: Match, name: string, score: ReturnType<typeof scoreboard
   }
   if (s.turn === 2)
     return s.id === "chess" && s.check ? "You put " + name + " in check." : name + " is choosing a move.";
-  if (s.id === "checkers" && s.forced !== null) return "Continue with the same piece until there are no jumps left.";
-  if (s.id === "checkers")
-    return movesFor(s).some((m) => m.capture !== null)
-      ? "You must jump over a black piece."
-      : "Select a coral piece to move.";
   if (s.id === "tic") return "Place an X. Connect three in any direction.";
   if (s.id === "four") return "Pick a column. Connect four coral discs.";
   if (s.id === "chess")
     return s.check ? "Move the king, block or capture the attacker." : "Select a white piece, then its destination.";
-  return "Roll to start the round.";
+  return "Choose your next move.";
 }
+
+export type MatchInfo = ReturnType<typeof matchInfo>;

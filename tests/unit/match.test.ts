@@ -2,9 +2,9 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { reactive } from "vue";
 import { useMatch } from "../../app/composables/useMatch";
-import { games } from "../../lib/catalog";
-import { newProfile, readProfile } from "../../lib/profile";
-import { registry, start } from "../../lib/games";
+import { games, isSolo } from "../../lib/catalog";
+import { newProfile, readProfile, isSave, soloSeat, pairing } from "../../lib/profile";
+import { registry } from "../../lib/games";
 import { playLine, startLines } from "../../app/games/lines/rules";
 import { movesFor, playCheckers, startCheckers } from "../../app/games/checkers/rules";
 import { playBoxes, startBoxes } from "../../app/games/boxes/rules";
@@ -14,9 +14,18 @@ import { matchInfo } from "../../lib/matchInfo";
 test("every catalog entry starts the right game with a status and an instruction", async () => {
   assert.equal(new Set(games.map((g) => g.id)).size, games.length);
   for (const game of games) {
-    const state = await start(game.id);
+    const rules = await registry[game.id].load();
+    const state = rules.start();
     assert.equal(state.id, game.id);
-    const info = matchInfo(state, 0);
+    const bot = isSolo(game.id) ? soloSeat : 2;
+    const key = pairing(game.id, bot);
+    assert.ok(isSave(key, { bot, state }), game.id + " can be restored");
+    assert.equal(
+      isSave(key, { bot, state: { id: game.id, turn: 1, result: null } }),
+      false,
+      game.id + " needs its own board or hand",
+    );
+    const info = matchInfo(state, 0, rules.prompt(state, 0));
     assert.ok(info.status && info.message, game.id);
     assert.equal(state.result, null);
   }

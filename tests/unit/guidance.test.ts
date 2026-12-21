@@ -21,7 +21,7 @@ import {
   type Tricks,
 } from "../../app/games/tricks/rules";
 import { matchInfo } from "../../lib/matchInfo";
-import { roundReason, trickProgress, trickPrompt, trickReport, trumpGuide } from "../../lib/trickInfo";
+import { roundReason, trickProgress, trickPrompt, trickReport, trumpGuide } from "../../app/games/tricks/match";
 
 test("Every game has a goal and instructions", () => {
   for (const game of games) {

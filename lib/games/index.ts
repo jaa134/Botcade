@@ -2,7 +2,9 @@ import type { GameId, Player, Result } from "./types";
 
 type Position = { id: GameId; turn: Player; result: Result };
 type Input = "hints" | "name" | "skill" | "pauseAfterTrick" | "reviewing" | "pending";
-type Rules<S> = { start: () => S; canResume?: (state: S) => boolean };
+// Boards may supply a move hint. Card tables supply both the headline and hint.
+export type Prompt = string | [status: string, message: string] | null;
+type Rules<S> = { prompt?: (state: S, skill: number) => Prompt; start: () => S; canResume?: (state: S) => boolean };
 
 // Each registration infers its state from the rules. A bot for another game
 // fails type checking here. Only the lookup by a runtime ID needs narrowing.
@@ -17,40 +19,56 @@ function game<S extends Position>(
     inputs,
     load: async () => {
       const rules = await load();
-      return { start: rules.start, canResume: (s: Position) => rules.canResume?.(s as S) ?? true };
+      return {
+        prompt: (s: Position, skill: number) => rules.prompt?.(s as S, skill) ?? null,
+        start: rules.start,
+        canResume: (s: Position) => rules.canResume?.(s as S) ?? true,
+      };
     },
     bot: bot ? (s: Position, skill: number) => bot(s as S, skill) : null,
   };
+}
+
+function linesGame(id: "tic" | "four") {
+  return game(
+    "lines/LineBoard",
+    ["name"],
+    async () => {
+      const m = await import("../../app/games/lines/rules");
+      return { start: () => m.startLines(id) };
+    },
+    async (s, skill) => (await import("../../app/games/lines/bot")).lineTurn(s, skill),
+  );
+}
+
+function tricksGame(id: "euchre" | "hearts" | "ohhell") {
+  return game(
+    "tricks/TrickTable",
+    ["skill", "hints", "reviewing", "pauseAfterTrick"],
+    async () => {
+      const m = await import("../../app/games/tricks/match");
+      return { prompt: m.trickPrompt, start: () => m.startTricks(id) };
+    },
+    async (s, skill) => (await import("../../app/games/tricks/rules")).trickBot(s, skill),
+  );
+}
+
+function patienceGame(id: "freecell" | "solitaire") {
+  return game("patience/PatienceTable", ["hints"], async () => {
+    const m = await import("../../app/games/patience/rules");
+    return { start: () => m.startPatience(id) };
+  });
 }
 
 export const registry = {
   checkers: game(
     "checkers/CheckersBoard",
     ["hints"],
-    async () => {
-      const m = await import("../../app/games/checkers/rules");
-      return { start: m.startCheckers };
-    },
+    () => import("../../app/games/checkers/match"),
     async (s, skill) => (await import("../../app/games/checkers/bot")).checkerTurn(s, skill),
   ),
-  four: game(
-    "lines/LineBoard",
-    ["name"],
-    async () => {
-      const m = await import("../../app/games/lines/rules");
-      return { start: () => m.startLines("four") };
-    },
-    async (s, skill) => (await import("../../app/games/lines/bot")).lineTurn(s, skill),
-  ),
-  tic: game(
-    "lines/LineBoard",
-    ["name"],
-    async () => {
-      const m = await import("../../app/games/lines/rules");
-      return { start: () => m.startLines("tic") };
-    },
-    async (s, skill) => (await import("../../app/games/lines/bot")).lineTurn(s, skill),
-  ),
+  four: linesGame("four"),
+  tic: linesGame("tic"),
   chess: game(
     "chess/ChessBoard",
     ["hints"],
@@ -63,10 +81,7 @@ export const registry = {
   dice: game(
     "dice/DiceTable",
     ["name"],
-    async () => {
-      const m = await import("../../app/games/dice/rules");
-      return { start: m.startDice };
-    },
+    () => import("../../app/games/dice/match"),
     async (s, skill) => (await import("../../app/games/dice/rules")).diceBotStep(s, skill),
   ),
   reversi: game(
@@ -99,105 +114,54 @@ export const registry = {
   fleet: game(
     "fleet/FleetBoard",
     ["name"],
-    async () => {
-      const m = await import("../../app/games/fleet/rules");
-      return { start: m.startFleet };
-    },
+    () => import("../../app/games/fleet/match"),
     async (s, skill) => (await import("../../app/games/fleet/rules")).fleetBot(s, skill),
   ),
-  hearts: game(
-    "tricks/TrickTable",
-    ["skill", "hints", "reviewing", "pauseAfterTrick"],
-    async () => {
-      const m = await import("../../app/games/tricks/rules");
-      return { start: () => m.startTricks("hearts") };
-    },
-    async (s, skill) => (await import("../../app/games/tricks/rules")).trickBot(s, skill),
-  ),
+  hearts: tricksGame("hearts"),
   dominoes: game(
     "dominoes/DominoTable",
     ["name", "hints"],
-    async () => {
-      const m = await import("../../app/games/dominoes/rules");
-      return { start: m.startDominoes };
-    },
+    () => import("../../app/games/dominoes/match"),
     async (s, skill) => (await import("../../app/games/dominoes/rules")).dominoBot(s, skill),
   ),
   eights: game(
     "eights/EightsTable",
     ["name", "hints", "pending"],
-    async () => {
-      const m = await import("../../app/games/eights/rules");
-      return { start: m.startEights };
-    },
+    () => import("../../app/games/eights/match"),
     async (s, skill) => (await import("../../app/games/eights/rules")).eightsBot(s, skill),
   ),
   rps: game(
     "rps/SignTable",
     ["name"],
-    async () => {
-      const m = await import("../../app/games/rps/rules");
-      return { start: m.startRps };
-    },
+    () => import("../../app/games/rps/match"),
     async (s, skill) => (await import("../../app/games/rps/rules")).signTurn(s, skill),
   ),
-  euchre: game(
-    "tricks/TrickTable",
-    ["skill", "hints", "reviewing", "pauseAfterTrick"],
-    async () => {
-      const m = await import("../../app/games/tricks/rules");
-      return { start: () => m.startTricks("euchre") };
-    },
-    async (s, skill) => (await import("../../app/games/tricks/rules")).trickBot(s, skill),
-  ),
+  euchre: tricksGame("euchre"),
   gin: game(
     "gin/GinTable",
     ["name"],
-    async () => {
-      const m = await import("../../app/games/gin/rules");
-      return { start: m.startGin };
-    },
+    () => import("../../app/games/gin/match"),
     async (s, skill) => (await import("../../app/games/gin/rules")).ginBot(s, skill),
   ),
   blackjack: game(
     "blackjack/BlackjackTable",
     ["name"],
-    async () => {
-      const m = await import("../../app/games/blackjack/rules");
-      return { start: m.startBlackjack };
-    },
+    () => import("../../app/games/blackjack/match"),
     async (s, skill) => (await import("../../app/games/blackjack/rules")).blackjackBot(s, skill),
   ),
-  ohhell: game(
-    "tricks/TrickTable",
-    ["skill", "hints", "reviewing", "pauseAfterTrick"],
-    async () => {
-      const m = await import("../../app/games/tricks/rules");
-      return { start: () => m.startTricks("ohhell") };
-    },
-    async (s, skill) => (await import("../../app/games/tricks/rules")).trickBot(s, skill),
-  ),
+  ohhell: tricksGame("ohhell"),
   president: game(
     "president/PresidentTable",
     ["skill", "hints"],
-    async () => {
-      const m = await import("../../app/games/president/rules");
-      return { start: m.startPresident };
-    },
+    () => import("../../app/games/president/match"),
     async (s, skill) => (await import("../../app/games/president/rules")).presidentBot(s, skill),
   ),
   minesweeper: game("minesweeper/MinesweeperBoard", [], async () => {
     const m = await import("../../app/games/minesweeper/rules");
     return { start: m.startMinesweeper };
   }),
-  freecell: game("patience/PatienceTable", ["hints"], async () => {
-    const m = await import("../../app/games/patience/rules");
-    return { start: () => m.startPatience("freecell") };
-  }),
-  solitaire: game("patience/PatienceTable", ["hints"], async () => {
-    const m = await import("../../app/games/patience/rules");
-    return { start: () => m.startPatience("solitaire") };
-  }),
+  freecell: patienceGame("freecell"),
+  solitaire: patienceGame("solitaire"),
 } satisfies Record<GameId, unknown>;
 
 export type GameRules = Awaited<ReturnType<(typeof registry)[GameId]["load"]>>;

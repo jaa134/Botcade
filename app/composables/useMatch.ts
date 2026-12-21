@@ -1,3 +1,4 @@
+import { matchInfo } from "../../lib/matchInfo";
 import { computed, ref, shallowRef, toRaw } from "vue";
 import type { GameRules, Match } from "../../lib/games";
 import { gameById, isSolo } from "../../lib/catalog";
@@ -10,6 +11,10 @@ export function useMatch(profile: Profile) {
   const match = shallowRef<Match>();
   let activeRules: GameRules | undefined;
   const skill = ref<Opponent>(2);
+  const info = computed(() => {
+    const state = match.value;
+    return state && matchInfo(state, skill.value, activeRules?.prompt(state, skill.value));
+  });
   const previous = shallowRef<Match[]>([]);
   const key = computed(() => (match.value ? pairing(match.value.id, skill.value) : ""));
   const undoAvailable = computed(() => previous.value.length > 0 && !match.value?.result);
@@ -64,5 +69,5 @@ export function useMatch(profile: Profile) {
     save();
   }
 
-  return { match, skill, key, undoAvailable, open, restart, commit, undo };
+  return { match, info, skill, key, undoAvailable, open, restart, commit, undo };
 }

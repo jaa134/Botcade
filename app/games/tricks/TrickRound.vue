@@ -2,7 +2,7 @@
   import { seatName } from "~~/lib/games/seats";
   import { nextDeal, handSizes, type Tricks } from "./rules";
   import { suits } from "~~/lib/games/cards";
-  import { roundReason, trickReport } from "~~/lib/trickInfo";
+  import { roundReason, trickReport } from "./match";
   const props = defineProps<{ state: Tricks; skill: number }>();
   const emit = defineEmits<{ change: [state: Tricks] }>();
   const select = (i: number) => seatName(i, props.skill);

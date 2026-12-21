@@ -1,12 +1,11 @@
 <script setup lang="ts">
   import { gameById } from "~~/lib/catalog";
   import type { Match } from "~~/lib/games";
-  import { matchInfo } from "~~/lib/matchInfo";
+  import type { MatchInfo } from "~~/lib/matchInfo";
 
-  const props = defineProps<{ match: Match; skill: number }>();
+  const props = defineProps<{ match: Match; info: MatchInfo }>();
   const emit = defineEmits<{ close: [] }>();
   const current = computed(() => gameById(props.match.id));
-  const now = computed(() => matchInfo(props.match, props.skill));
 </script>
 
 <template>
@@ -22,8 +21,8 @@
       v-if="!match.result"
       class="rule-step"
     >
-      <strong>{{ now.status }}</strong>
-      <p>{{ now.message }}</p>
+      <strong>{{ info.status }}</strong>
+      <p>{{ info.message }}</p>
     </div>
     <ol>
       <li

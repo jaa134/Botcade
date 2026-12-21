@@ -1,6 +1,6 @@
 import { cardText, suit, suits } from "~~/lib/games/cards";
 import { seatName } from "~~/lib/games/seats";
-import { trickProgress, trickReport, trumpGuide } from "~~/lib/trickInfo";
+import { trickProgress, trickReport, trumpGuide } from "./match";
 import { passSeats, trickTotals, type Tricks } from "./rules";
 
 export function useTrickGuide(props: { state: Tricks; skill: number; reviewing: boolean; alone: boolean }) {
