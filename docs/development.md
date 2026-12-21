@@ -29,6 +29,12 @@ The [game registry](../lib/games/index.ts) connects each catalog ID to a board o
 
 Keep game-specific controls beside their board or table. Nuxt auto-imports components by filename, so use unique names across folders. The game’s `rules.ts` defines legal moves and scoring. Where present, `match.ts` supplies the instructions shown both during play and in the rules dialog. Keep engine adapters and search evaluation in the game’s `bot.ts`. Shared card, seat and search helpers live in [lib/games](../lib/games/).
 
+## App icons and link previews
+
+Run `npm run icons` with Playwright Chromium installed to regenerate the tab and home-screen icons. The [favicon](../public/favicon.svg) uses a simpler face for small tabs. The larger icons use the `mascot-head` group in the [library illustration](../public/art/hero.svg). Commit the generated files in `public/` along with changes to the artwork.
+
+The [web manifest](../public/site.webmanifest) sets home-screen names, colors and icon choices. [Nuxt](../nuxt.config.ts) includes the public site URL and [sharing image](../public/social-preview.png) in the generated HTML. All games use this preview because their links differ only by the URL fragment.
+
 ## Save compatibility
 
 The [profile store](../lib/storage/profileStore.ts) migrates the original `botcade.v1` profile into separate `botcade.v2` keys. Each game and opponent pairing has its own key. Migration can resume after an interrupted write. The [profile composable](../app/composables/usePlayerProfile.ts) listens for changes from other tabs and writes only the affected entries.

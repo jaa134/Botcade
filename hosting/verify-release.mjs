@@ -6,6 +6,22 @@ import { setTimeout as wait } from "node:timers/promises";
 const release = resolve(process.argv.slice(2).find((arg) => !arg.startsWith("--")) ?? ".output/public");
 const read = (path) => readFileSync(join(release, path));
 const pages = ["index.html", "200.html", "404.html"];
+const staticFiles = new Set([
+  ...pages,
+  "notices.txt",
+  "favicon.svg",
+  "favicon.ico",
+  "favicon-16x16.png",
+  "favicon-32x32.png",
+  "favicon-48x48.png",
+  "apple-touch-icon.png",
+  "icons/pinned-tab.svg",
+  "icons/icon-192.png",
+  "icons/icon-512.png",
+  "icons/maskable-512.png",
+  "site.webmanifest",
+  "social-preview.png",
+]);
 const files = new Set();
 
 // The downloadable site and the production branch must contain only public assets.
@@ -16,8 +32,7 @@ for (const entry of readdirSync(release, { recursive: true, withFileTypes: true 
   const generated = /^_nuxt\/[\w/-]+[\w.-]*\.(?:js|css|json|woff2)$/;
   const artwork = /^art\/[\w-]+\.svg$/;
   assert(
-    entry.isFile() &&
-      (generated.test(path) || artwork.test(path) || [...pages, "favicon.svg", "notices.txt"].includes(path)),
+    entry.isFile() && (generated.test(path) || artwork.test(path) || staticFiles.has(path)),
     `Unexpected release file ${path}`,
   );
   assert(statSync(join(release, path)).size, `Empty release file ${path}`);
@@ -61,12 +76,21 @@ if (process.argv.includes("--live")) {
   for (;;) {
     try {
       assert((await download("/")).includes(id), "The live homepage belongs to another build");
+      const assets = [
+        script,
+        style,
+        worker,
+        "favicon.svg",
+        "apple-touch-icon.png",
+        "site.webmanifest",
+        "social-preview.png",
+      ];
       await Promise.all(
-        [script, style, worker].map(async (path) => {
+        assets.map(async (path) => {
           assert((await download(path)).equals(read(path)), `Live asset differs at ${path}`);
         }),
       );
-      console.log("Verified the live homepage, JavaScript, stylesheet and bot worker.");
+      console.log("Verified the live homepage, app files, icons, manifest and sharing image.");
       break;
     } catch (error) {
       if (Date.now() >= deadline) throw error;

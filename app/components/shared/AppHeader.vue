@@ -25,7 +25,7 @@
         @click="emit('navigate', 'games')"
       >
         <img
-          src="/favicon.svg"
+          src="/art/brand.svg"
           alt=""
         />Botcade
       </button>

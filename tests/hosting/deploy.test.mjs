@@ -43,6 +43,10 @@ function checkout(t) {
     "404.html": html,
     "200.html": html,
     "favicon.svg": "<svg/>",
+    "apple-touch-icon.png": "icon",
+    "icons/maskable-512.png": "maskable icon",
+    "site.webmanifest": '{"name":"Botcade"}',
+    "social-preview.png": "link preview",
     "notices.txt": "Third-party notices",
     "art/tic.svg": "<svg/>",
     "_nuxt/builds/latest.json": '{"id":"build1"}',
@@ -53,7 +57,7 @@ function checkout(t) {
   };
   for (const [file, body] of Object.entries(files)) {
     write(join(release, file), body);
-    if (file.startsWith("art/") || file === "favicon.svg" || file === "notices.txt") {
+    if (!file.startsWith("_nuxt/") && !file.endsWith(".html")) {
       write(join(cwd, "public", file), body);
     }
   }
@@ -126,7 +130,7 @@ test("the publisher refuses unexpected files, symlinks, missing assets and stale
   const { publish, release, production, files } = checkout(t);
   assert.equal(publish().status, 0);
   const first = production("rev-parse");
-  for (const file of [".env", "_nuxt/.hidden/file.js", "app.vue", "package.json"]) {
+  for (const file of [".env", "_nuxt/.hidden/file.js", "app.vue", "package.json", "icons/unlisted.png"]) {
     write(join(release, file), "unapproved");
     assert.notEqual(publish().status, 0);
     rmSync(join(release, file.startsWith("_nuxt/") ? "_nuxt/.hidden" : file), { recursive: true });
@@ -135,7 +139,15 @@ test("the publisher refuses unexpected files, symlinks, missing assets and stale
   symlinkSync("tic.svg", link);
   assert.notEqual(publish().status, 0);
   rmSync(link);
-  for (const file of ["art/tic.svg", "notices.txt", "_nuxt/bot.worker-test.js", "_nuxt/main.js", "_nuxt/main.css"]) {
+  for (const file of [
+    "art/tic.svg",
+    "icons/maskable-512.png",
+    "social-preview.png",
+    "notices.txt",
+    "_nuxt/bot.worker-test.js",
+    "_nuxt/main.js",
+    "_nuxt/main.css",
+  ]) {
     const path = join(release, file);
     rmSync(path);
     assert.notEqual(publish().status, 0);

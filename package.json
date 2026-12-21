@@ -9,6 +9,7 @@
     "dev": "nuxt dev",
     "build": "nuxt generate",
     "generate": "nuxt generate",
+    "icons": "node scripts/generate-icons.mjs",
     "preview": "serve .output/public --listen tcp://127.0.0.1:4384 --no-clipboard",
     "typecheck": "nuxt typecheck && tsc -p tests/tsconfig.json",
     "postinstall": "nuxt prepare",
