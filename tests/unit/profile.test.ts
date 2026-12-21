@@ -67,3 +67,29 @@ test("stats count results per game and filter by a bot whose index may be zero",
   assert.equal(pip.rows.find((g) => g.id === "tic")?.played, 2);
   assert.equal(summarize(records, 5).totals.played, 0);
 });
+
+test("save validation rejects incomplete boards, invalid card IDs and inconsistent turns", () => {
+  const state = startLines("tic");
+  const saves = {
+    "tic-0": { bot: 0, state },
+    "tic-1": { bot: 1, state: { ...state, cells: [1, 2] } },
+    "tic-2": { bot: 2, state: { ...state, cells: [...state.cells.slice(1), 9] } },
+    "tic-3": { bot: 3, state: { ...state, last: 9 } },
+    "rps-2": { bot: 2, state: { id: "rps", turn: 2, pending: null, rounds: [], score: [0, 0], result: null } },
+    "eights-1": {
+      bot: 1,
+      state: {
+        id: "eights",
+        turn: 1,
+        result: null,
+        hands: { 1: [52], 2: [0] },
+        stock: [],
+        discard: [2],
+        active: 0,
+        passes: 0,
+        last: "draw",
+      },
+    },
+  };
+  assert.deepEqual(readProfile(JSON.stringify({ saves })).saves, { "tic-0": saves["tic-0"] });
+});

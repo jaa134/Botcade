@@ -2,7 +2,7 @@ import { computed, ref, shallowRef, toRaw } from "vue";
 import { start, type Match } from "../../lib/games";
 import { gameById, isSolo } from "../../lib/catalog";
 import type { GameId } from "../../lib/games/types";
-import { pairing, soloSeat, type Profile } from "../../lib/profile";
+import { pairing, removeSave, soloSeat, type Profile } from "../../lib/profile";
 
 const undoLimit = 30;
 
@@ -18,8 +18,7 @@ export function useMatch(profile: Profile) {
   }
 
   function clearSave() {
-    const { [key.value]: _current, ...otherSaves } = profile.saves;
-    profile.saves = otherSaves;
+    removeSave(profile, key.value);
   }
 
   function open(id: GameId, opponent: number) {

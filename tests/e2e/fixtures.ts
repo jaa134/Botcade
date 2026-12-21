@@ -1,4 +1,4 @@
-import { storageKey, type Profile } from "../../lib/profile";
+import { legacyStorageKey, type Profile } from "../../lib/profile";
 import { expect, test as base, type Page } from "@playwright/test";
 
 export { expect };
@@ -40,7 +40,10 @@ export async function setName(page: Page, name: string) {
 
 export async function restoreProfile(page: Page, profile: Profile) {
   await library(page);
-  await page.evaluate(([key, json]) => localStorage.setItem(key, json), [storageKey, JSON.stringify(profile)] as const);
+  await page.evaluate(([key, json]) => localStorage.setItem(key, json), [
+    legacyStorageKey,
+    JSON.stringify(profile),
+  ] as const);
   await page.reload();
   await expect(page.locator('main[data-ready="true"]')).toBeVisible();
 }

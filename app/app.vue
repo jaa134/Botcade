@@ -15,8 +15,14 @@
   const pendingGame = ref<GameId>("checkers");
   const pendingBot = ref(2);
 
-  const { profile, storageFailed, ready } = usePlayerProfile();
-  const { match, skill, open: openMatch, restart, commit, undo, undoAvailable } = useMatch(profile);
+  const { profile, storageFailed, ready } = usePlayerProfile((pair) => {
+    if (screen.value === "match" && (pair === null || pair === activePair.value)) {
+      // Stop the previous tab's bot and undo stack before it can overwrite the new position.
+      changeScreen("games");
+      navigate("games");
+    }
+  });
+  const { match, skill, key: activePair, open: openMatch, restart, commit, undo, undoAvailable } = useMatch(profile);
   const { audioReady, sound, playMove } = useGameSound(profile);
   const { botError, retry } = useBotTurn(
     match,

@@ -1,9 +1,10 @@
+import { record, validState } from "./storage/validation";
 import { games, isSolo } from "./catalog";
 import type { Match } from "./games";
 import { bots, type GameId, type Result } from "./games/types";
 
 export type RecordEntry = { id: GameId; bot: number; result: NonNullable<Result> };
-type Save = { state: Match; bot: number };
+export type Save = { state: Match; bot: number };
 export type Profile = {
   name: string;
   color: string;
@@ -15,7 +16,7 @@ export type Profile = {
   saves: Record<string, Save>;
 };
 export const colors = ["#ffda66", "#ffab97", "#b5e8d2", "#b3d9ff", "#c9baff", "#ffb6d8"];
-export const storageKey = "botcade.v1";
+export const legacyStorageKey = "botcade.v1";
 
 export function newProfile(): Profile {
   return {
@@ -32,6 +33,10 @@ export function newProfile(): Profile {
 
 export const soloSeat = -2;
 export const pairing = (id: GameId, skill: number) => (isSolo(id) ? id : id + "-" + skill);
+export function removeSave(profile: Profile, key: string) {
+  const { [key]: _removed, ...rest } = profile.saves;
+  profile.saves = rest;
+}
 export function savedBot(profile: Profile, id: GameId) {
   return Object.values(profile.saves).find((s) => s.state.id === id)?.bot;
 }
@@ -46,9 +51,26 @@ const knownGame = (id: unknown): id is GameId => games.some((game) => id === gam
 const knownSeat = (id: GameId, index: unknown) =>
   isSolo(id) ? index === soloSeat : bots.some((bot) => bot.skill === index);
 
+export function isSave(key: string, value: unknown): value is Save {
+  if (!record(value) || !record(value.state)) return false;
+  const { id, turn, result } = value.state;
+  return (
+    knownGame(id) &&
+    typeof value.bot === "number" &&
+    knownSeat(id, value.bot) &&
+    key === pairing(id, value.bot) &&
+    result === null &&
+    (turn === 1 || (!isSolo(id) && turn === 2)) &&
+    validState[id](value.state)
+  );
+}
+
 // Keep usable fields when an older profile has incomplete preferences or obsolete games.
 export function readProfile(json: string): Profile {
-  const data: Partial<Profile> | null = JSON.parse(json);
+  return parseProfile(JSON.parse(json));
+}
+
+export function parseProfile(data: Partial<Profile> | null): Profile {
   const profile = newProfile();
   if (!data) return profile;
   if (typeof data.name === "string") profile.name = data.name.trim().slice(0, 16) || profile.name;
@@ -63,16 +85,7 @@ export function readProfile(json: string): Profile {
     );
   }
   for (const [key, save] of Object.entries(data.saves ?? {})) {
-    const state = save?.state;
-    if (
-      knownGame(state?.id) &&
-      knownSeat(state.id, save.bot) &&
-      key === pairing(state.id, save.bot) &&
-      state.result === null &&
-      (state.turn === 1 || (!isSolo(state.id) && state.turn === 2))
-    ) {
-      profile.saves[key] = save;
-    }
+    if (isSave(key, save)) profile.saves[key] = save;
   }
   return profile;
 }
