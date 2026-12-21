@@ -1,0 +1,1 @@
+import{f as o}from"./Ca5YKnG0.js";const a=[0,1,2,3];function s(t){const n=a[t%a.length];if(n===void 0)throw new RangeError("Invalid seat position");return n}function e(t){return[o[t],o[t^1],o[t>=3?t-2:t+2]]}function u(t,n){return t===0?"You":e(n)[t-1].name}export{s as a,u as s,e as t};
