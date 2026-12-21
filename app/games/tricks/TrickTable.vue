@@ -230,6 +230,9 @@
     color: var(--deep);
   }
   @container play (max-width: 510px) {
+    .tricks:not(:has(.pass-slots)) .hand-title:not(.ribbon) {
+      margin-bottom: 16px;
+    }
     .review {
       min-height: 40px;
       margin-block: -7px;

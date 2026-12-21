@@ -67,6 +67,7 @@ jobs:
           # Firefox needs a home directory owned by the container user.
           HOME: /root
           PLAYWRIGHT_SKIP_BUILD: "1"
+          BOTCADE_VISUAL: "1"
         run: npm run test:e2e
       - name: Save the verified site
         if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')

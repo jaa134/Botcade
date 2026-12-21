@@ -287,9 +287,6 @@
     .arena:has(.pass-slots) {
       height: clamp(190px, 25vh, 235px);
     }
-    .tricks:not(:has(.pass-slots)) .hand-title:not(.ribbon) {
-      margin-bottom: 16px;
-    }
     .seat,
     .caption {
       font-size: 12px;

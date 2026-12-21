@@ -16,6 +16,17 @@ export default defineConfig({
     actionTimeout: 8000,
   },
   projects: [
+    // Baselines use the fonts and browser in the pinned Playwright image.
+    ...(process.env.BOTCADE_VISUAL === "1"
+      ? [
+          {
+            name: "visual",
+            testDir: "./tests/visual",
+            snapshotPathTemplate: "{testDir}/baselines/{arg}{ext}",
+            use: { browserName: "chromium" as const },
+          },
+        ]
+      : []),
     { name: "chromium", use: { browserName: "chromium", viewport: { width: 1366, height: 820 } } },
     {
       name: "firefox",
