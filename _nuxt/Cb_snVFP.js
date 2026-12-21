@@ -1,1 +1,0 @@
-import{f as e}from"./COFa-uxu.js";function i(t,o){const n=e[o].name,s=n+" is thinking…",a=t.result==="draw"?"It’s a draw":t.result===1?"You won!":n+" won";return{name:n,thinking:s,end:a}}export{i as t};
