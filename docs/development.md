@@ -54,6 +54,14 @@ When changing a state type, update the corresponding [save validator](../lib/sto
 | Fleet Hunt                           | The [targeting strategy](../app/games/fleet/rules.ts) follows revealed hits, misses, sunk ships and the sonar report.                                                                                                                                                            |
 | Cards, dice, dominoes and hand signs | Each game module handles its own decisions, from [Blackjack doubles](../app/games/blackjack/rules.ts) to [which dice to hold](../app/games/dice/rules.ts).                                                                                                                       |
 
+## Source formatting
+
+Run `npm run format` to apply Prettier and ESLint’s spacing rules. Use `npm run lint:fix` for other automatic lint fixes.
+
+- Keep related short declarations together. Start a new group when the purpose changes, such as moving from component inputs to local state or from state to computed values.
+- Leave a blank line between functions and between distinct steps in a long function. Keep comments with the code they explain.
+- Separate major sections of a Vue template, CSS rules and individual test cases. Keep a short action and its assertion together.
+
 ## Run checks
 
 Install the browsers once, then run the full local check.
@@ -75,7 +83,7 @@ For a smaller change, pick the relevant command.
 | `npm run verify:release`          | The existing static build in `.output/public/`. Run `npm run build` first.                                     |
 | `npm run test:e2e`                | Build and verify the static site, then exercise it in Chromium, Firefox and mobile WebKit.                     |
 
-Use `npm run lint:fix` before `npm run format` to apply automatic fixes. Review the diff and rerun `npm run check`.
+Review the diff after formatting and rerun `npm run check`.
 
 ### Browser tests
 

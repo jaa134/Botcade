@@ -20,7 +20,7 @@
     "test:e2e": "playwright test",
     "lint": "eslint . --max-warnings=0",
     "lint:fix": "eslint . --fix",
-    "format": "prettier --write .",
+    "format": "prettier --write . && eslint . --fix --fix-type layout",
     "format:check": "prettier --check .",
     "check": "npm run lint && npm run format:check && npm run typecheck && npm test && npm run test:deploy && npm run test:e2e"
   },
@@ -40,6 +40,7 @@
     "@axe-core/playwright": "4.14.1",
     "@nuxt/eslint-config": "1.17.0",
     "@playwright/test": "1.66.1",
+    "@stylistic/eslint-plugin": "5.10.0",
     "@types/node": "^26.6.12",
     "eslint": "10.17.0",
     "eslint-config-prettier": "10.2.0",

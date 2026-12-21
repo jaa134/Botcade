@@ -1,5 +1,18 @@
 import { createConfigForNuxt } from "@nuxt/eslint-config/flat";
+import stylistic from "@stylistic/eslint-plugin";
 import prettier from "eslint-config-prettier/flat";
+
+// Keep small, related declarations together. Give larger statements room on both sides.
+const separatedStatements = [
+  "function",
+  "multiline-block-like",
+  "multiline-const",
+  "multiline-let",
+  "multiline-type",
+  "multiline-export",
+  "multiline-expression",
+  "multiline-return",
+];
 
 export default createConfigForNuxt(
   {},
@@ -21,4 +34,21 @@ export default createConfigForNuxt(
     },
   },
   prettier,
+  {
+    files: ["**/*.{ts,vue,mjs}"],
+    plugins: { "@stylistic": stylistic },
+    rules: {
+      "@stylistic/padding-line-between-statements": [
+        "error",
+        { blankLine: "always", prev: "import", next: "*" },
+        { blankLine: "any", prev: "import", next: "import" },
+        { blankLine: "always", prev: "*", next: separatedStatements },
+        { blankLine: "always", prev: separatedStatements, next: "*" },
+      ],
+    },
+  },
+  {
+    files: ["**/*.vue"],
+    rules: { "vue/padding-line-between-blocks": ["error", "always"] },
+  },
 );
