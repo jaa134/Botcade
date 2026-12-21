@@ -18,7 +18,7 @@ Follow the [local setup](../README.md#run-locally) first. Botcade uses Nuxt 4, V
 | Adjust spacing or artwork                      | [Shared styles](../app/assets/) and [game illustrations](../public/art/)                                                                     |
 | Change how the site ships                      | [CI](../.github/workflows/ci.yml), [hosting scripts](../hosting/) and [deployment tests](../tests/hosting/)                                  |
 
-The [game registry](../lib/games/index.ts) connects each catalog ID to a board or table, its inputs, the initial state and a bot strategy where applicable. [App](../app/app.vue) loads the selected game on demand. [MatchView](../app/components/screens/MatchView.vue) supplies the shared match controls. Several games share a board or table, so check the other games in the same row after a layout change.
+The [game registry](../lib/games/index.ts) connects each catalog ID to a board or table, its inputs, the initial state and a bot strategy where applicable. [App](../app/app.vue) loads the selected game on demand. Its loader matches `*Board.vue` and `*Table.vue` in each game folder. [MatchView](../app/components/screens/MatchView.vue) supplies the shared match controls. Several games share a board or table, so check the other games in the same row after a layout change.
 
 | Component                                                | Games                                                                                                  |
 | -------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |

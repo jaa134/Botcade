@@ -15,7 +15,7 @@ export type Patience = {
 };
 export type Pile = { kind: "column" | "foundation" | "cell"; index: number } | { kind: "waste" };
 export type Source = Pile & { count: number };
-export const lowRank = (card: number) => (rank(card) === 14 ? 1 : rank(card));
+const lowRank = (card: number) => (rank(card) === 14 ? 1 : rank(card));
 export function startPatience(id: Patience["id"]): Patience {
   const free = id === "freecell";
   const stock = newDeck();

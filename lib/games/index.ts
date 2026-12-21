@@ -166,7 +166,3 @@ export const registry = {
 
 export type GameRules = Awaited<ReturnType<(typeof registry)[GameId]["load"]>>;
 export type Match = ReturnType<GameRules["start"]>;
-
-export async function start(id: GameId) {
-  return (await registry[id].load()).start();
-}

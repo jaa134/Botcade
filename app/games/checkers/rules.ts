@@ -10,7 +10,7 @@ export type Checkers = {
   result: Result;
   positions: string[];
 };
-export type Jump = { from: number; to: number; capture: number | null };
+type Jump = { from: number; to: number; capture: number | null };
 export function startCheckers(): Checkers {
   const cells = Array.from({ length: 64 }, (_, i) => {
     const r = Math.floor(i / 8);

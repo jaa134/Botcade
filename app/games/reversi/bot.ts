@@ -17,7 +17,7 @@ const squareWeights = [
 const reversi: Strategy<Reversi> = {
   moves: (s) => reversiMoves(s).sort((a, b) => squareWeights[b]! - squareWeights[a]!),
   play: playReversi,
-  depth: (s, skill) => [1, 1, 2, 3, 4, 5][skill]!,
+  depth: (_state, skill) => [1, 1, 2, 3, 4, 5][skill]!,
   evaluate(s, player, skill) {
     let territory = 0,
       discs = 0,

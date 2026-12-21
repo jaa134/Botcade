@@ -22,7 +22,7 @@
 <template>
   <div class="surface tabletop">
     <div class="felt domino-mat">
-      <div class="line-caption">{{ name }} · {{ state.hands[2].length }} left</div>
+      <div>{{ name }} · {{ state.hands[2].length }} left</div>
       <div class="tiles rival">
         <DominoTile
           v-for="(t, i) in state.hands[2]"

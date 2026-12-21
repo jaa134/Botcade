@@ -7,7 +7,7 @@
 
   type Screen = "games" | "bots" | "stats" | "match";
   type Panel = "chooseBot" | "chooseGame" | "rules" | "restart" | "settings" | "profile" | null;
-  const views = import.meta.glob<{ default: Component }>("./games/*/*.vue");
+  const views = import.meta.glob<{ default: Component }>("./games/*/*{Board,Table}.vue");
   const board = shallowRef<Component>();
   const loading = ref(false);
   const loadError = ref(false);

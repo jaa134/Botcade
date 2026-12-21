@@ -29,7 +29,7 @@ export const descriptions = [
   "5 alike · 50 pts",
   "Total of all dice",
 ];
-export type Sheet = (number | null)[];
+type Sheet = (number | null)[];
 export type Dice = {
   id: "dice";
   turn: Player;

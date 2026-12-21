@@ -17,7 +17,7 @@ export type Blackjack = BlackjackTurn & {
   scores: Record<Player, number>;
   points: Record<Player, number>;
 };
-export type Action = "hit" | "stand" | "double";
+type Action = "hit" | "stand" | "double";
 export const blackjackDeals = 5;
 const value = (c: number) => (rank(c) === 14 ? 1 : Math.min(10, rank(c)));
 export function handTotal(cards: number[]) {

@@ -47,7 +47,6 @@ export function matchInfo(s: Match, skill: number, prompt: Prompt = null) {
   const name = bots[skill]!.name;
   const counts = scoreboard(s);
   const score = counts && {
-    ...counts,
     labels: counts.values.map((value) => scoreLabel(value, counts.unit)),
   };
   if (Array.isArray(prompt)) {

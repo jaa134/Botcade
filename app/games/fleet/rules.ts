@@ -6,7 +6,7 @@ export const ocean = Array.from({ length: 49 }, (_, i) => i);
 export const position = (i: number) => "ABCDEFG"[i % 7]! + (Math.floor(i / 7) + 1);
 const nearby = (a: number, b: number) =>
   Math.max(Math.abs((a % 7) - (b % 7)), Math.abs(Math.floor(a / 7) - Math.floor(b / 7))) <= 1;
-export type Waters = { ships: number[][]; shots: number[]; scan: { at: number; count: number } | null };
+type Waters = { ships: number[][]; shots: number[]; scan: { at: number; count: number } | null };
 export type Fleet = {
   id: "fleet";
   turn: Player;

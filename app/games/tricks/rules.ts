@@ -82,7 +82,7 @@ function ohHellBot(s: Tricks, level: number) {
     }),
   );
 }
-export const directions = ["left", "right", "across", "hold"];
+const directions = ["left", "right", "across", "hold"];
 export function passSeats(s: Tricks) {
   const offset = [1, 3, 2, 0][s.deal % 4]!;
   return { to: offset, from: (4 - offset) % 4, direction: directions[s.deal % 4]! };

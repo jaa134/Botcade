@@ -20,7 +20,7 @@ export type President = {
   trade?: { gave: number[]; received: number[]; partner: Seat };
   last: { seat: Seat; cards: number[] } | null;
 };
-export const power = (card: number) => (rank(card) === 2 ? 15 : rank(card));
+const power = (card: number) => (rank(card) === 2 ? 15 : rank(card));
 const sortHand = (hand: number[]) => hand.sort((a, b) => power(a) - power(b) || a - b);
 const threeClubs = 1;
 export function startPresident(deal = 1, scores = [0, 0, 0, 0], ranks: Seat[] = []): President {

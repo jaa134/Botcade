@@ -5,7 +5,7 @@ import { isBotSkill, type BotSkill, type GameId, type Result } from "./games/typ
 
 export type Opponent = BotSkill | typeof soloSeat;
 export type RecordEntry = { id: GameId; bot: Opponent; result: NonNullable<Result> };
-export type Save = { state: Match; bot: Opponent };
+type Save = { state: Match; bot: Opponent };
 export type Profile = {
   name: string;
   color: string;
@@ -94,7 +94,7 @@ export function parseProfile(data: Partial<Profile> | null): Profile {
 export function summarize(history: RecordEntry[], opponent: number) {
   const rows = games
     .filter((game) => opponent === -1 || isSolo(game.id) === (opponent === soloSeat))
-    .map((game) => ({ ...game, played: 0, wins: 0, losses: 0, draws: 0 }));
+    .map(({ id, title, color }) => ({ id, title, color, played: 0, wins: 0, losses: 0, draws: 0 }));
   const byGame = new Map(rows.map((row) => [row.id, row]));
   const totals = { played: 0, wins: 0, losses: 0, draws: 0 };
   for (const record of history) {

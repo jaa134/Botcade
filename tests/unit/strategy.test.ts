@@ -5,7 +5,7 @@ import { startBoxes, boxMoves, playBoxes, sides } from "../../app/games/boxes/ru
 import { startMancala, mancalaMoves, playMancala, sowingPath } from "../../app/games/mancala/rules";
 import { botStep } from "../../lib/games/bots";
 import { bots, type Player } from "../../lib/games/types";
-import { start, type Match } from "../../lib/games";
+import { registry, type Match } from "../../lib/games";
 
 test("Reversi opens with four options and rejects moves across a row boundary", () => {
   const s = startReversi();
@@ -115,7 +115,7 @@ function successors(s: Match) {
 for (const id of ["reversi", "mancala", "boxes"] as const) {
   test(id + " plays complete legal games with all six bots", async () => {
     for (const b of bots) {
-      let s: Match = await start(id);
+      let s: Match = (await registry[id].load()).start();
       let n = 0;
       while (!s.result) {
         const legal: Match[] = successors(s);

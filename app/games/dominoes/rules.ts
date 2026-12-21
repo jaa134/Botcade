@@ -2,7 +2,7 @@ import { other, pick, winner, type Player, type Result } from "../../../lib/game
 import { best, erratic, shuffled } from "../../../lib/games/cards";
 export type Tile = [number, number];
 export type End = "left" | "right";
-export type Placement = { index: number; end: End };
+type Placement = { index: number; end: End };
 export type Dominoes = {
   id: "dominoes";
   turn: Player;
