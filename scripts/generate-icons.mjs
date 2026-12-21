@@ -7,6 +7,7 @@ function faviconBundle(images) {
   header.writeUInt16LE(1, 2);
   header.writeUInt16LE(images.length, 4);
   let offset = header.length;
+
   images.forEach((image, index) => {
     const entry = 6 + index * 16;
     header[entry] = image.readUInt32BE(16);
@@ -17,12 +18,14 @@ function faviconBundle(images) {
     header.writeUInt32LE(offset, entry + 12);
     offset += image.length;
   });
+
   return Buffer.concat([header, ...images]);
 }
 
 function launcherIcon(mascot, maskable = false) {
   // Keep the face inside the central safe circle on devices with custom icon shapes.
   const scale = maskable ? 0.81 : 1;
+
   return `<svg viewBox="0 0 512 512" fill="none">
     ${mascot.defs}
     <defs>
@@ -48,8 +51,10 @@ function launcherIcon(mascot, maskable = false) {
 }
 
 const browser = await chromium.launch();
+
 try {
   const page = await browser.newPage();
+
   async function render(svg, size, path) {
     await page.setViewportSize({ width: size, height: size });
     await page.setContent(`<style>body{margin:0}svg{display:block;width:100%}</style>${svg}`);
@@ -58,17 +63,22 @@ try {
 
   const favicon = await readFile("public/favicon.svg", "utf8");
   const images = [];
+
   for (const size of [16, 32, 48]) {
     images.push(await render(favicon, size, `public/favicon-${size}x${size}.png`));
   }
+
   await writeFile("public/favicon.ico", faviconBundle(images));
 
   await page.setContent(await readFile("public/art/hero.svg", "utf8"));
+
   const mascot = await page.evaluate(() => ({
     defs: document.querySelector("svg defs").outerHTML,
     head: document.querySelector("#mascot-head").outerHTML,
   }));
+
   const icon = launcherIcon(mascot);
+
   await render(icon, 180, "public/apple-touch-icon.png");
   await render(icon, 192, "public/icons/icon-192.png");
   await render(icon, 512, "public/icons/icon-512.png");

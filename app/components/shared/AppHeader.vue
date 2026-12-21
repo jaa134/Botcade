@@ -8,7 +8,9 @@
   ] as const;
 
   type Tab = (typeof nav)[number]["id"];
+
   defineProps<{ active: Tab; soundEnabled: boolean; color: string }>();
+
   const emit = defineEmits<{
     navigate: [tab: Tab];
     toggleSound: [];
@@ -29,6 +31,7 @@
           alt=""
         />Botcade
       </button>
+
       <nav aria-label="Main">
         <button
           v-for="item in nav"
@@ -39,6 +42,7 @@
           <component :is="item.icon" />{{ item.title }}
         </button>
       </nav>
+
       <div class="utilities">
         <button
           class="icon-button"
@@ -48,6 +52,7 @@
         >
           <Volume2 v-if="soundEnabled" /><VolumeX v-else />
         </button>
+
         <button
           class="icon-button"
           aria-label="Settings"
@@ -56,6 +61,7 @@
         >
           <Settings />
         </button>
+
         <button
           class="profile-link"
           aria-label="Player profile"

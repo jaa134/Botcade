@@ -40,10 +40,12 @@ export function useBotTurn(
 
     let worker: Worker | undefined;
     let timer: number | undefined;
+
     function stop() {
       clearTimeout(timer);
       worker?.terminate();
     }
+
     function fail() {
       stop();
       failed.value = true;
@@ -51,22 +53,28 @@ export function useBotTurn(
 
     // A navigation, undo or modal cancels both computation and a queued reply.
     cleanup(stop);
+
     try {
       worker = new Worker(new URL("../bot.worker.ts", import.meta.url), { type: "module" });
       timer = window.setTimeout(fail, workerTimeout);
       worker.onerror = fail;
+
       worker.onmessage = ({ data }: MessageEvent<Match | null>) => {
         stop();
+
         if (!data || data.id !== state.id) {
           failed.value = true;
           return;
         }
+
         timer = window.setTimeout(() => commit(data), thinkingTime(state));
       };
+
       worker.postMessage({ state: toRaw(state), skill: opponent });
     } catch {
       fail();
     }
   });
+
   return { botError: failed, retry: () => retries.value++ };
 }

@@ -3,10 +3,13 @@
   import { competitiveGames } from "~~/lib/catalog";
   import { bots, type GameId } from "~~/lib/games/types";
   import { pairing, type Profile } from "~~/lib/profile";
+
   const props = defineProps<{ skill: number; profile: Profile }>();
   const emit = defineEmits<{ close: []; launch: [id: GameId, skill: number] }>();
+
   const bot = computed(() => bots[props.skill]!);
 </script>
+
 <template>
   <BaseModal
     :title="'Play against ' + bot.name"

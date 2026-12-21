@@ -8,6 +8,7 @@
   display: flex;
   align-items: center;
 }
+
 .hero:before {
   position: absolute;
   content: "";
@@ -18,16 +19,19 @@
   mask-image: linear-gradient(90deg, transparent 20%, black);
   transform: rotate(-9deg) scale(1.5);
 }
+
 .hero-text {
   position: relative;
   padding: 34px 0 36px 4.3%;
 }
+
 .hero h1 {
   font-size: clamp(46px, 4.9vw, 64px);
   line-height: 1.05;
   font-weight: 800;
   color: #241f43;
 }
+
 .hero p {
   font-size: clamp(17px, 1.55vw, 20px);
   color: #524c6f;
@@ -35,6 +39,7 @@
   letter-spacing: -0.02em;
   margin: 9px 0 23px;
 }
+
 .mascot {
   position: absolute;
   height: 100%;
@@ -45,6 +50,7 @@
   bottom: -1px;
   pointer-events: none;
 }
+
 .quick {
   background: #24203e;
   gap: 10px;
@@ -52,16 +58,20 @@
   min-height: 48px;
   border-radius: 14px;
 }
+
 .quick:hover:enabled {
   background: #43366b;
 }
+
 .quick .lucide {
   stroke-width: 2.4;
   width: 19px;
 }
+
 .shelf {
   margin-top: 36px;
 }
+
 .section-heading,
 .modal-heading {
   display: flex;
@@ -70,12 +80,14 @@
   gap: 12px;
   margin-bottom: 19px;
 }
+
 .filters {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 6px;
 }
+
 .filters button {
   padding: 9px 16px;
   font-size: 14px;
@@ -83,20 +95,24 @@
   border-radius: 99px;
   gap: 7px;
 }
+
 .filters [aria-pressed="true"],
 .filters button:hover {
   color: #5f42d3;
   background: #ebe7ff;
 }
+
 .filters button .lucide {
   width: 17px;
   height: 17px;
 }
+
 .games-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 18px;
 }
+
 .game-card,
 .surface,
 .mini-bot,
@@ -107,6 +123,7 @@
     0 2px 4px #2b244508,
     0 0 0 1px #29214a0e;
 }
+
 .game-card {
   min-width: 0;
   position: relative;
@@ -118,6 +135,7 @@
     0 1px 3px #2620470a,
     0 0 0 1px #29214a0a;
 }
+
 .pick-game {
   display: block;
   text-align: left;
@@ -125,27 +143,32 @@
   overflow: hidden;
   width: 100%;
 }
+
 .game-art {
   display: block;
   width: 100%;
   aspect-ratio: 1.64;
   overflow: hidden;
 }
+
 .game-art img {
   width: 100%;
   height: 100%;
   object-fit: contain;
   transition: transform 0.25s;
 }
+
 .game-card:hover {
   transform: translateY(-4px);
   box-shadow:
     0 9px 18px #26204710,
     0 2px 4px #26204708;
 }
+
 .game-card:hover img {
   transform: scale(1.05) rotate(-2deg);
 }
+
 .fav {
   position: absolute;
   top: 11px;
@@ -156,19 +179,23 @@
   background: #ffffffd9;
   color: #3e3b50;
 }
+
 .fav .lucide {
   width: 17px;
   height: 17px;
   stroke-width: 2.25;
 }
+
 .fav:hover,
 .fav[aria-pressed="true"] {
   color: #ee5477;
   background: #fff;
 }
+
 .fav[aria-pressed="true"] svg {
   fill: currentColor;
 }
+
 .card-info {
   padding: 18px 17px;
   display: flex;
@@ -176,18 +203,22 @@
   justify-content: space-between;
   gap: 3px;
 }
+
 .card-info strong {
   display: block;
   font-size: clamp(17px, 1.65vw, 21px);
 }
+
 .card-info small,
 .mini-bot small {
   margin-top: 7px;
 }
+
 .card-info .resume {
   color: var(--violet);
   font-weight: 700;
 }
+
 .play-dot {
   display: grid;
   place-items: center;
@@ -201,25 +232,30 @@
     background 0.2s,
     color 0.2s;
 }
+
 .play-dot svg {
   width: 15px;
   height: 15px;
   fill: currentColor;
   margin-left: 2px;
 }
+
 .pick-game:hover .play-dot {
   background: var(--violet);
   color: white;
 }
+
 .lineup {
   margin-top: 40px;
 }
+
 .bot-row,
 .choices {
   display: grid;
   grid-template-columns: repeat(6, minmax(0, 1fr));
   gap: 14px;
 }
+
 .mini-bot {
   min-width: 0;
   justify-content: flex-start;
@@ -228,19 +264,23 @@
   border-radius: 17px;
   text-align: left;
 }
+
 .mini-bot strong {
   display: block;
   font-size: 19px;
 }
+
 .mini-bot small {
   font-size: 13px;
   margin-top: 5px;
 }
+
 .mini-bot:hover,
 .mini-bot[aria-pressed="true"] {
   box-shadow: 0 0 0 2px #a292fa;
   background: #f8f6ff;
 }
+
 .level-bars {
   display: inline-flex;
   align-items: end;
@@ -248,12 +288,15 @@
   height: 12px;
   --bar: #32b579;
 }
+
 .level-bars.Medium {
   --bar: #efa31a;
 }
+
 .level-bars.Hard {
   --bar: #fa6353;
 }
+
 .level-bars i {
   display: block;
   width: 3px;
@@ -261,16 +304,20 @@
   background: var(--bar);
   height: 5px;
 }
+
 .level-bars i:nth-child(2) {
   height: 8px;
 }
+
 .level-bars i:nth-child(3) {
   height: 11px;
 }
+
 .level-bars.Easy i:nth-child(n + 2),
 .level-bars.Medium i:nth-child(3) {
   background: #dedee6;
 }
+
 .empty {
   padding: 36px;
   display: grid;
@@ -278,11 +325,13 @@
   gap: 12px;
   text-align: center;
 }
+
 .empty > .lucide {
   width: 36px;
   height: 36px;
   color: var(--violet);
 }
+
 .empty .secondary {
   margin-top: 8px;
 }

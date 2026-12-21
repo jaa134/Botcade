@@ -1,6 +1,7 @@
 import { playReversi, reversiMoves, type Reversi } from "./rules";
 import { choose, type Strategy } from "../../../lib/games/search";
 import { other } from "../../../lib/games/types";
+
 // Prefer corners and avoid giving the opponent access to one.
 // prettier-ignore
 const squareWeights = [
@@ -22,16 +23,20 @@ const reversi: Strategy<Reversi> = {
     let territory = 0,
       discs = 0,
       empty = 0;
+
     s.cells.forEach((p, i) => {
       if (!p) {
         empty++;
         return;
       }
+
       const sign = p === player ? 1 : -1;
       territory += sign * squareWeights[i]!;
       discs += sign;
     });
+
     const mobility = reversiMoves(s, player).length - reversiMoves(s, other(player)).length;
+
     return territory + mobility * 5 + discs * (empty < 12 ? 10 : skill === 3 ? 5 : 0.5);
   },
 };

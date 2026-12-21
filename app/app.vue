@@ -7,17 +7,21 @@
 
   type Screen = "games" | "bots" | "stats" | "match";
   type Panel = "chooseBot" | "chooseGame" | "rules" | "restart" | "settings" | "profile" | null;
+
   const views = import.meta.glob<{ default: Component }>("./games/*/*{Board,Table}.vue");
   const board = shallowRef<Component>();
   const loading = ref(false);
   const loadError = ref(false);
+
   let navigation = 0;
   const route = useRoute();
   const router = useRouter();
+
   const panel = ref<Panel>(null);
   const screen = ref<Screen>("games");
   const filter = ref("All games");
   const statsBot = ref(-1);
+
   const pendingGame = ref<GameId>("checkers");
   const pendingBot = ref(2);
 
@@ -28,6 +32,7 @@
       navigate("games");
     }
   });
+
   const {
     match,
     info,
@@ -39,12 +44,15 @@
     undo,
     undoAvailable,
   } = useMatch(profile);
+
   const { audioReady, sound, playMove } = useGameSound(profile);
+
   const { botError, retry } = useBotTurn(
     match,
     skill,
     () => {
       const s = match.value;
+
       return (
         !s ||
         loading.value ||
@@ -55,35 +63,44 @@
     },
     move,
   );
+
   const bot = computed(() => (skill.value === soloSeat ? undefined : bots[skill.value]));
 
   function move(state: Match) {
     if (!match.value || loading.value) return;
+
     const player = match.value.turn;
     if (commit(state)) playMove(player, state.result);
   }
+
   function saveProfile(name: string, color: string) {
     profile.name = name;
     profile.color = color;
     panel.value = null;
   }
+
   function selectGame(id: GameId) {
     if (isSolo(id)) return launch(id, soloSeat);
+
     pendingGame.value = id;
     panel.value = "chooseBot";
   }
+
   function selectBot(i: number) {
     pendingBot.value = i;
     panel.value = "chooseGame";
   }
+
   function restartMatch() {
     panel.value = null;
     restart();
   }
+
   function launch(id: GameId, opponent: number) {
     audioReady();
     navigate(pairing(id, opponent));
   }
+
   function quick() {
     const available = competitiveGames.filter((g) => savedBot(profile, g.id) === undefined);
     launch(pick(available.length ? available : competitiveGames).id, pick([...bots]).skill);
@@ -94,6 +111,7 @@
     screen.value = next;
     window.scrollTo(0, 0);
   }
+
   function navigate(destination: string) {
     const hash = "#" + destination;
     if (route.hash === hash) showRoute();
@@ -104,24 +122,31 @@
     const request = ++navigation;
     loadError.value = false;
     loading.value = false;
+
     const hash = route.hash.slice(1);
     const parts = /^([a-z]+)(?:-(\d+))?$/.exec(hash);
     const game = games.find((g) => g.id === parts?.[1]);
     const opponent = game && isSolo(game.id) ? soloSeat : Number(parts?.[2]);
+
     if (game && (opponent === soloSeat || isBotSkill(opponent))) {
       const entry = gameById(game.id);
       loading.value = true;
+
       try {
         const view = views["./games/" + entry.view + ".vue"];
         if (!view) throw new Error("Unknown board " + entry.view);
+
         const [rules, component] = await Promise.all([entry.load(), view()]);
+
         // A back navigation or a second choice cancels the pending open.
         if (request !== navigation) return;
+
         board.value = component.default;
         openMatch(game.id, opponent, rules);
         changeScreen("match");
       } catch {
         if (request !== navigation) return;
+
         changeScreen("games");
         loadError.value = true;
       } finally {
@@ -129,9 +154,11 @@
       }
     } else changeScreen(hash === "bots" || hash === "stats" ? hash : "games");
   }
+
   onMounted(showRoute);
   watch(() => route.hash, showRoute);
 </script>
+
 <template>
   <AppHeader
     :class="{ 'in-match': screen === 'match' }"
@@ -143,6 +170,7 @@
     @settings="panel = 'settings'"
     @profile="panel = 'profile'"
   />
+
   <main
     class="wrap"
     :data-ready="ready"
@@ -153,6 +181,7 @@
     >
       Browser storage is unavailable. Progress will last for this visit only.
     </p>
+
     <p
       v-if="loadError"
       role="alert"
@@ -165,6 +194,7 @@
         Try again
       </button>
     </p>
+
     <GameLibrary
       v-if="screen === 'games'"
       v-model:filter="filter"
@@ -175,10 +205,12 @@
       @quick="quick"
       @favorite="toggleFavorite(profile, $event)"
     />
+
     <LazyBotRoster
       v-else-if="screen === 'bots'"
       @choose-bot="selectBot"
     />
+
     <LazyPlayerStats
       v-else-if="screen === 'stats'"
       v-model:opponent="statsBot"
@@ -186,6 +218,7 @@
       @choose-game="selectGame"
       @launch="launch"
     />
+
     <LazyMatchView
       v-else-if="board && match && info"
       :info="info"
@@ -206,6 +239,7 @@
       @change="move"
     />
   </main>
+
   <LazyBotPicker
     v-if="panel === 'chooseBot'"
     :game="pendingGame"
@@ -213,6 +247,7 @@
     @close="panel = null"
     @launch="launch"
   />
+
   <LazyGamePicker
     v-else-if="panel === 'chooseGame'"
     :skill="pendingBot"
@@ -220,6 +255,7 @@
     @close="panel = null"
     @launch="launch"
   />
+
   <ProfileDialog
     v-else-if="panel === 'profile'"
     :name="profile.name"
@@ -227,18 +263,21 @@
     @close="panel = null"
     @save="saveProfile"
   />
+
   <LazyRulesDialog
     v-else-if="panel === 'rules' && match && info"
     :match="match"
     :info="info"
     @close="panel = null"
   />
+
   <RestartDialog
     v-else-if="panel === 'restart'"
     :opponent="bot?.name"
     @close="panel = null"
     @restart="restartMatch"
   />
+
   <SettingsDialog
     v-else-if="panel === 'settings'"
     v-model:hints="profile.hints"

@@ -1,18 +1,23 @@
 <script setup lang="ts">
   import { Dices, LockKeyhole } from "@lucide/vue";
   import { bank, combos, descriptions, points, roll, total, type Dice } from "./rules";
+
   const props = defineProps<{ state: Dice; name: string }>();
   const emit = defineEmits<{ change: [state: Dice] }>();
+
   const human = computed(() => props.state.turn === 1 && !props.state.result);
   const held = computed(() => props.state.kept.filter(Boolean).length);
   const scores = computed(() => points(props.state.dice));
+
   const pips = [[], [4], [0, 8], [0, 4, 8], [0, 2, 6, 8], [0, 2, 4, 6, 8], [0, 2, 3, 5, 6, 8]];
+
   function hold(index: number) {
     const kept = props.state.kept.slice();
     kept[index] = !kept[index];
     emit("change", { ...props.state, kept });
   }
 </script>
+
 <template>
   <div class="surface dice-table">
     <div class="roll-bar">
@@ -34,6 +39,7 @@
           <LockKeyhole v-if="state.kept[i]" />
         </button>
       </div>
+
       <button
         v-if="!state.result"
         class="primary"
@@ -43,6 +49,7 @@
         <Dices />{{ state.rolls ? "Roll again" : "Roll dice" }} · {{ 3 - state.rolls }}
       </button>
     </div>
+
     <p>
       {{
         state.result
@@ -58,10 +65,12 @@
                 : held + " held · Tap dice to keep them or a row to bank its score."
       }}
     </p>
+
     <div class="score-rows">
       <div>
         <strong>Scorecard</strong><b>You</b><b>{{ name }}</b>
       </div>
+
       <button
         v-for="(combo, i) in combos"
         :key="combo"
@@ -78,6 +87,7 @@
           state.scores[2][i] ?? "—"
         }}</b>
       </button>
+
       <div>
         <strong>Total</strong><b>{{ total(state.scores[1]) }}</b
         ><b>{{ total(state.scores[2]) }}</b>
@@ -85,6 +95,7 @@
     </div>
   </div>
 </template>
+
 <style scoped>
   .score-rows button b.banked {
     background: #ffefb9;

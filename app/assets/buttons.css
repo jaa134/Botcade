@@ -6,36 +6,44 @@
   font-size: 16px;
   font-weight: 700;
 }
+
 .primary {
   color: white;
   background: var(--violet);
 }
+
 .primary:hover:enabled {
   background: #583ad2;
   transform: translateY(-1px);
 }
+
 .secondary {
   border: 1px solid #dedde8;
   background: white;
 }
+
 .secondary:hover:enabled {
   background: var(--lav);
   color: var(--deep);
   border-color: #d3c9ff;
 }
+
 .primary:disabled,
 .secondary:disabled {
   opacity: 0.45;
 }
+
 .text-button {
   gap: 7px;
   font-size: 15px;
   font-weight: 700;
   padding: 5px 0;
 }
+
 .text-button:hover {
   color: var(--deep);
 }
+
 .text-button .lucide {
   width: 18px;
 }

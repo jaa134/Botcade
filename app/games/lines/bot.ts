@@ -1,9 +1,11 @@
 import { pick } from "../../../lib/games/types";
 import { search } from "../../../lib/games/search";
 import { choices, evaluate, playLine, type Lines } from "./rules";
+
 function chooseLine(s: Lines, skill: number) {
   const moves = choices(s);
   if (Math.random() < [0.8, 0.45, 0.18, 0.08, 0, 0][skill]!) return pick(moves);
+
   return search(s, skill, {
     moves: choices,
     play: playLine,

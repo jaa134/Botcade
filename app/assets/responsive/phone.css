@@ -2,11 +2,13 @@
   .hero h1 {
     font-size: clamp(24px, 7.35vw, 35px);
   }
+
   .hero p {
     max-width: 155px;
     font-size: 14px;
     line-height: 1.4;
   }
+
   .mascot {
     height: 75%;
     width: auto;
@@ -14,163 +16,210 @@
     clip-path: polygon(0 0, 81% 0, 81% 75%, 100% 75%, 100% 100%, 0 100%);
     object-position: right bottom;
   }
+
   .hero {
     min-height: 165px;
   }
+
   .hero:before {
     background-size: 22px 22px;
   }
+
   .hero-text {
     padding: 20px 0 20px 5%;
   }
+
   .hero .quick {
     font-size: 13px;
     min-height: 38px;
     padding: 0 14px;
   }
+
   .section-heading {
     gap: 4px;
   }
+
   .section-heading h2 {
     font-size: 22px;
   }
+
   .filters button {
     padding: 7px 9px;
     font-size: 12px;
   }
+
   .filters button .lucide {
     display: none;
   }
+
   .games-grid {
     gap: 12px;
   }
+
   .fav {
     width: 27px;
     height: 27px;
     top: 7px;
     right: 7px;
   }
+
   .fav .lucide {
     width: 15px;
     height: 15px;
   }
+
   .game-art {
     aspect-ratio: 1.22;
   }
+
   .card-info {
     padding: 13px 11px;
   }
+
   .card-info strong {
     font-size: clamp(15px, 4.1vw, 18px);
   }
+
   .card-info small {
     font-size: 12px;
     gap: 4px;
   }
+
   .card-info small svg {
     width: 13px;
   }
+
   .play-dot {
     width: 26px;
     height: 26px;
   }
+
   .play-dot svg {
     width: 12px;
   }
+
   .bot-row .mini-bot {
     padding: 12px;
     gap: 9px;
   }
+
   .bot-row .bot-face {
     width: 46px;
   }
+
   .roster {
     grid-template-columns: 1fr;
     gap: 14px;
   }
+
   .roster .surface {
     gap: 12px;
   }
+
   .modal-body {
     padding: 20px;
   }
+
   .modal-heading h2 {
     font-size: 23px;
   }
+
   .modal-heading {
     margin-bottom: 14px;
   }
+
   .choices {
     gap: 10px;
   }
+
   .choices .mini-bot {
     gap: 7px;
     padding: 10px 8px;
   }
+
   .choices .bot-face {
     width: 38px;
   }
+
   .choices .mini-bot strong {
     font-size: 17px;
   }
+
   .choices .mini-bot small {
     font-size: 12px;
   }
+
   .choices .mini-bot > .lucide {
     width: 14px;
     top: 5px;
     right: 6px;
   }
+
   .game-list button {
     gap: 8px;
     padding: 6px;
   }
+
   .game-list strong {
     font-size: 17px;
   }
+
   .game-list img {
     width: 49px;
   }
+
   .profile-editor {
     gap: 10px;
   }
+
   .swatches {
     gap: 6px;
   }
+
   .swatches button {
     width: 26px;
   }
 }
+
 @media (max-width: 375px) {
   .mascot {
     right: -12%;
     height: 69%;
   }
+
   .stat-row article {
     font-size: 12px;
     padding-inline: 3px;
   }
+
   .section-heading h2 {
     font-size: 19px;
   }
+
   .hero p {
     max-width: 130px;
   }
+
   .filters button {
     padding: 7px;
   }
+
   .play-dot {
     display: none;
   }
+
   .bot-row .mini-bot {
     padding: 10px 8px;
   }
+
   .bot-row .bot-face {
     width: 38px;
   }
+
   .choices .mini-bot > .lucide {
     display: none;
   }
+
   .modal-actions button {
     padding: 0 12px;
   }

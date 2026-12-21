@@ -1,4 +1,5 @@
 import { botStep } from "../lib/games/bots";
+
 self.onmessage = async ({ data }) => {
   try {
     self.postMessage(await botStep(data.state, data.skill));

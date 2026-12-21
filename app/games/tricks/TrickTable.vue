@@ -15,28 +15,36 @@
     type Tricks,
   } from "./rules";
   import { trickProgress } from "./match";
+
   const props = defineProps<{ state: Tricks; skill: number; hints: boolean; pauseAfterTrick: boolean }>();
   const emit = defineEmits<{ change: [state: Tricks] }>();
+
   const passing = ref<number[]>([]);
   const alone = ref(false);
   const reviewing = defineModel<boolean>("reviewing", { required: true });
+
   const legal = computed(() => trickMoves(props.state));
   const ohHell = computed(() => props.state.id === "ohhell");
+
   const hand = computed(() =>
     props.state.hands[0]!.slice().sort(
       (a, b) => trickSuit(props.state, a) - trickSuit(props.state, b) || rank(a) - rank(b),
     ),
   );
+
   const direction = computed(() => passSeats(props.state).direction);
   const totals = computed(() => trickTotals(props.state));
   const partnerTricks = computed(() => totals.value[0]! + totals.value[2]!);
+
   const select = (i: number) => seatName(i, props.skill);
   const progress = computed(() => trickProgress(props.state));
   const euchre = computed(() => props.state.id === "euchre");
+
   function allowed(c: number) {
     const s = props.state;
     return s.turn === 1 && (s.phase === "pass" || s.phase === "discard" || legal.value.includes(c));
   }
+
   function choose(c: number) {
     const s = props.state;
     if (s.phase === "pass") {
@@ -44,6 +52,7 @@
       else if (passing.value.length < 3) passing.value.push(c);
     } else emit("change", s.phase === "discard" ? discard(s, c) : playTrick(s, c));
   }
+
   watch(
     () => props.state,
     () => {
@@ -53,11 +62,13 @@
     },
   );
 </script>
+
 <template>
   <div class="surface tabletop tricks">
     <div class="hand-title ribbon">
       <strong>Hand {{ state.deal + 1 }}{{ ohHell ? " / " + handSizes.length : "" }}</strong>
       <span class="dealer-tag">Dealer · {{ select(state.dealer) }}</span>
+
       <span>{{
         state.phase === "round"
           ? "Scores"
@@ -73,6 +84,7 @@
                     ? "Discard"
                     : "Trick " + (reviewing ? progress.number - 1 : progress.number) + " / " + progress.size
       }}</span>
+
       <div
         v-if="state.phase !== 'round'"
         class="hand-facts"
@@ -96,12 +108,14 @@
         >
       </div>
     </div>
+
     <TrickRound
       v-if="state.phase === 'round'"
       :state="state"
       :skill="skill"
       @change="emit('change', $event)"
     />
+
     <template v-else>
       <TrickArena
         :state="state"
@@ -110,6 +124,7 @@
         :alone="alone"
         :reviewing="reviewing"
       />
+
       <div
         v-if="state.phase === 'collect' && pauseAfterTrick"
         class="table-actions"
@@ -121,11 +136,13 @@
           {{ progress.number === progress.size ? "See hand scores" : "Next trick" }}
         </button>
       </div>
+
       <TrickBids
         v-model:alone="alone"
         :state="state"
         @change="emit('change', $event)"
       />
+
       <div class="hand-title">
         <strong>{{ reviewing ? "Last trick" : "Your hand" }}</strong>
         <small
@@ -133,6 +150,7 @@
           class="dealer-tag"
           >Dealer</small
         >
+
         <button
           v-if="state.previous.length && state.turn === 1"
           class="review"
@@ -145,6 +163,7 @@
         >
         <small v-else-if="state.trump >= 0">Gold marks trump</small>
       </div>
+
       <div class="card-rack">
         <button
           v-for="c in hand"
@@ -165,6 +184,7 @@
           <PlayingCard :card="c" />
         </button>
       </div>
+
       <div
         v-if="state.phase === 'pass'"
         class="table-actions"
@@ -177,6 +197,7 @@
           Pass {{ direction }} · {{ passing.length }} / 3
         </button>
       </div>
+
       <p
         v-if="sitting(state, 0)"
         class="table-note"
@@ -186,11 +207,13 @@
     </template>
   </div>
 </template>
+
 <style scoped>
   .ribbon.hand-title {
     margin: 0 2px 12px;
     color: #575269;
   }
+
   .dealer-tag {
     display: inline-flex;
     align-items: center;
@@ -201,6 +224,7 @@
     color: #714512;
     font: 700 14px var(--display);
   }
+
   .hand-facts {
     display: flex;
     flex-wrap: wrap;
@@ -210,48 +234,61 @@
     gap: 4px 10px;
     font-weight: 650;
   }
+
   .hand-facts span:first-child {
     color: var(--deep);
   }
+
   @container play (max-width: 510px) {
     .ribbon.hand-title {
       gap: 7px 4px;
     }
+
     .dealer-tag {
       padding: 4px 7px;
       font-size: 12px;
     }
+
     .tricks .trump:before {
       left: 30%;
     }
   }
+
   .review {
     font-size: 13px;
     color: var(--deep);
   }
+
   @container play (max-width: 510px) {
     .tricks:not(:has(.pass-slots)) .hand-title:not(.ribbon) {
       margin-bottom: 16px;
     }
+
     .review {
       min-height: 40px;
       margin-block: -7px;
     }
+
     .card-rack:not(:has(button:nth-child(6))) {
       --columns: 5;
     }
+
     .card-rack:not(:has(button:nth-child(6))) button {
       max-width: 56px;
     }
+
     .card-rack:has(button:nth-child(6):last-child) {
       --columns: 6;
     }
+
     .card-rack:has(button:nth-child(6):last-child) button {
       max-width: 53px;
     }
+
     .ribbon.hand-title {
       font-size: 12px;
     }
+
     .ribbon strong {
       font-size: 15px;
     }

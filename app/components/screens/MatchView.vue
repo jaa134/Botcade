@@ -16,6 +16,7 @@
     botError: boolean;
     undoAvailable: boolean;
   }>();
+
   const emit = defineEmits<{
     back: [];
     rules: [];
@@ -27,8 +28,10 @@
     audioReady: [];
     change: [match: Match];
   }>();
+
   const reviewing = ref(false);
   const pendingEight = ref<number | null>(null);
+
   watch(
     () => props.match,
     () => {
@@ -36,8 +39,10 @@
       pendingEight.value = null;
     },
   );
+
   const bot = computed(() => bots[props.skill]!);
   const game = computed(() => props.match.id);
+
   const opponentSide = computed(() => {
     const roles: Partial<Record<Match["id"], string>> = {
       tic: "O",
@@ -48,10 +53,13 @@
       boxes: "Coral · ♥",
       mancala: "Top row",
     };
+
     return roles[game.value] ?? bot.value?.level;
   });
+
   const solo = computed(() => isSolo(game.value));
   const current = computed(() => gameById(game.value));
+
   const inputs = computed(() => {
     const options = {
       name: bot.value?.name,
@@ -61,9 +69,11 @@
       reviewing: reviewing.value,
       pending: pendingEight.value,
     };
+
     return Object.fromEntries(current.value.inputs.map((k) => [k, options[k]]));
   });
 </script>
+
 <template>
   <section class="match-page">
     <div class="match-header">
@@ -81,6 +91,7 @@
         <CircleHelp /><span>How to play</span>
       </button>
     </div>
+
     <div
       class="match-layout"
       :class="{ wide: info.wide }"
@@ -107,6 +118,7 @@
           :player="profile.name"
           :color="profile.color"
         />
+
         <div
           v-else
           class="versus"
@@ -124,7 +136,9 @@
               >{{ info.score.labels[0] }}</b
             >
           </div>
+
           <b>vs</b>
+
           <div
             class="person"
             :class="{
@@ -141,6 +155,7 @@
             >
           </div>
         </div>
+
         <div
           class="turn"
           aria-live="polite"
@@ -167,6 +182,7 @@
             <p>{{ info.message }}</p></template
           >
         </div>
+
         <div class="match-buttons">
           <template v-if="match.result">
             <button
@@ -175,6 +191,7 @@
             >
               <RotateCcw />{{ solo ? "New game" : "Rematch" }}
             </button>
+
             <button
               v-if="!solo"
               class="secondary"
@@ -183,6 +200,7 @@
               Change bot
             </button>
           </template>
+
           <template v-else>
             <button
               v-if="current.canUndo"
@@ -192,6 +210,7 @@
             >
               <RotateCcw />Undo
             </button>
+
             <button
               class="secondary"
               tabindex="0"
@@ -202,6 +221,7 @@
           </template>
         </div>
       </aside>
+
       <div
         class="play-area"
         @pointerdown="emit('audioReady')"

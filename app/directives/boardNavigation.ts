@@ -1,6 +1,7 @@
 import type { ObjectDirective } from "vue";
 
 type Cursor = { cell?: HTMLButtonElement; focused: boolean };
+
 const cursors = new WeakMap<HTMLElement, Cursor>();
 const buttons = (board: HTMLElement) => Array.from(board.querySelectorAll<HTMLButtonElement>(":scope > button"));
 
@@ -14,10 +15,13 @@ function refresh(board: HTMLElement) {
     const stop = button === next ? 0 : -1;
     if (button.getAttribute("tabindex") !== String(stop)) button.tabIndex = stop;
   }
+
   // Keep the user's place while all cells are disabled for a bot turn.
   const lostCell =
     cursor.cell?.disabled && (document.activeElement === document.body || document.activeElement === cursor.cell);
+
   if (next) cursor.cell = next;
+
   if (cursor.focused && (lostCell || document.activeElement === board)) {
     const target = next ?? board;
     if (document.activeElement !== target) target.focus({ preventScroll: true });
@@ -26,6 +30,7 @@ function refresh(board: HTMLElement) {
 
 function remember(this: HTMLElement, event: FocusEvent) {
   if (!(event.target instanceof HTMLButtonElement)) return;
+
   const cursor = cursors.get(this)!;
   if (cursor.cell && cursor.cell !== event.target) cursor.cell.tabIndex = -1;
   cursor.cell = event.target;
@@ -38,7 +43,9 @@ function navigate(this: HTMLElement, event: KeyboardEvent) {
   const keys = ["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Home", "End"];
   if (!keys.includes(event.key) || event.altKey || event.metaKey || event.ctrlKey) return;
   if (!(event.target instanceof HTMLButtonElement)) return;
+
   event.preventDefault();
+
   const cells = buttons(this)
     .filter((button) => !button.disabled)
     .map((button) => {
@@ -46,10 +53,14 @@ function navigate(this: HTMLElement, event: KeyboardEvent) {
       return { button, x: rect.left + rect.width / 2, y: Math.round(rect.top + rect.height / 2) };
     })
     .sort((a, b) => a.y - b.y || a.x - b.x);
+
   const index = cells.findIndex((c) => c.button === event.target);
   const current = cells[index];
+
   if (!current) return;
+
   let next;
+
   switch (event.key) {
     case "Home":
       next = cells[0];
@@ -63,15 +74,19 @@ function navigate(this: HTMLElement, event: KeyboardEvent) {
     case "ArrowLeft":
       next = cells[index - 1];
       break;
+
     default: {
       const direction = event.key === "ArrowDown" ? 1 : -1;
       const candidates = cells.filter((c) => (c.y - current.y) * direction > 0);
+
       const nearest = candidates.sort(
         (a, b) => direction * (a.y - b.y) || Math.abs(a.x - current.x) - Math.abs(b.x - current.x),
       );
+
       next = nearest[0];
     }
   }
+
   next?.button.focus();
 }
 

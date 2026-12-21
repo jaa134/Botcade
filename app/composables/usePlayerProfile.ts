@@ -9,6 +9,7 @@ export function usePlayerProfile(onRemoteSave: (pair: string | null) => void) {
 
   function persist(key: string, value: unknown) {
     if (syncing) return;
+
     try {
       if (value === undefined) localStorage.removeItem(key);
       else localStorage.setItem(key, JSON.stringify(value));
@@ -20,8 +21,10 @@ export function usePlayerProfile(onRemoteSave: (pair: string | null) => void) {
 
   function synchronize(event: StorageEvent) {
     syncing = true;
+
     try {
       if (event.storageArea !== localStorage) return;
+
       if (event.key === null) {
         Object.assign(profile, newProfile());
         onRemoteSave(null);
@@ -45,7 +48,9 @@ export function usePlayerProfile(onRemoteSave: (pair: string | null) => void) {
     } catch {
       storageFailed.value = true;
     }
+
     ready.value = true;
+
     // Synchronous watchers keep remote updates inside the synchronization guard.
     for (const field of fields) {
       watch(
@@ -54,6 +59,7 @@ export function usePlayerProfile(onRemoteSave: (pair: string | null) => void) {
         { deep: true, flush: "sync" },
       );
     }
+
     // Game states are replaced on commit. Never traverse or rewrite the other boards.
     watch(
       () => ({ ...profile.saves }),
@@ -64,8 +70,10 @@ export function usePlayerProfile(onRemoteSave: (pair: string | null) => void) {
       },
       { flush: "sync" },
     );
+
     window.addEventListener("storage", synchronize);
   });
+
   onUnmounted(() => window.removeEventListener("storage", synchronize));
 
   return { profile, ready, storageFailed };

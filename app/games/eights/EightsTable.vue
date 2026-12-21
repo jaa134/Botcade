@@ -1,16 +1,20 @@
 <script setup lang="ts">
   import { suits, symbols, rank, label, face, cardText } from "~~/lib/games/cards";
   import { drawEight, eightsMoves, handValue, playEight, type Eights } from "./rules";
+
   const props = defineProps<{ state: Eights; name: string; hints: boolean }>();
   const emit = defineEmits<{ change: [s: Eights] }>();
   const pending = defineModel<number | null>("pending", { required: true });
+
   const top = computed(() => props.state.discard.at(-1)!);
   const legal = computed(() => (props.state.turn === 1 ? eightsMoves(props.state) : []));
+
   function choose(c: number) {
     if (rank(c) === 8) pending.value = c;
     else emit("change", playEight(props.state, c));
   }
 </script>
+
 <template>
   <div class="surface tabletop">
     <div class="felt shed">
@@ -23,8 +27,10 @@
             <PlayingCard :card="state.result ? state.hands[2][i] : undefined" />
           </div>
         </div>
+
         <span>{{ name }} · {{ state.hands[2].length }} left</span>
       </div>
+
       <div class="pile">
         <button
           aria-label="Draw card"
@@ -35,6 +41,7 @@
         </button>
         <div :key="state.discard.length"><PlayingCard :card="top" /><span>Discard</span></div>
       </div>
+
       <div
         v-if="pending !== null"
         class="active-suit"
@@ -50,6 +57,7 @@
         {{ rank(top) === 8 ? "called" : "or " + face(top) }} · 8 wild
       </div>
     </div>
+
     <div
       v-if="pending !== null"
       class="table-actions suit-choice"
@@ -66,6 +74,7 @@
       >
         {{ symbols[i] }}
       </button>
+
       <button
         class="secondary"
         @click="pending = null"
@@ -73,9 +82,11 @@
         Cancel
       </button>
     </div>
+
     <div class="hand-title">
       <strong>Your hand</strong><small>{{ state.hands[1].length }} left</small>
     </div>
+
     <div class="card-rack">
       <button
         v-for="c in state.hands[1]"
@@ -89,12 +100,14 @@
         <PlayingCard :card="c" />
       </button>
     </div>
+
     <p
       v-if="state.passes === 2"
       class="table-note"
     >
       Points left · You {{ handValue(state.hands[1]) }} · {{ name }} {{ handValue(state.hands[2]) }}
     </p>
+
     <div
       v-if="!legal.length && state.turn === 1 && !state.result"
       class="table-actions"
@@ -108,6 +121,7 @@
     </div>
   </div>
 </template>
+
 <style scoped>
   .shed {
     padding: 21px 8px;
@@ -118,16 +132,19 @@
     font-weight: 600;
     --felt: #1c635b;
   }
+
   .opponent-cards {
     text-align: center;
     max-width: 88%;
     min-width: 0;
   }
+
   .fan {
     display: flex;
     justify-content: center;
     padding: 0 14px 15px;
   }
+
   .fan > div {
     width: 25px;
     margin-left: -1px;
@@ -135,16 +152,19 @@
     display: flex;
     justify-content: center;
   }
+
   .fan .playing-card {
     width: 39px;
     flex: none;
   }
+
   .pile {
     display: flex;
     justify-content: center;
     gap: 42px;
     align-items: start;
   }
+
   .pile > button,
   .pile > div {
     display: flex;
@@ -153,13 +173,16 @@
     gap: 16px;
     width: clamp(68px, 18cqw, 93px);
   }
+
   .pile > div {
     animation: pop 0.2s ease-out;
   }
+
   .pile > button:enabled .playing-card {
     outline: 3px solid #ffda62;
     outline-offset: 5px;
   }
+
   .active-suit {
     display: flex;
     align-items: center;
@@ -171,14 +194,17 @@
     border-radius: 24px;
     font-weight: 750;
   }
+
   .active-suit b {
     font:
       23px/1 Georgia,
       serif;
   }
+
   .suit-choice {
     gap: 6px;
   }
+
   .red-suit {
     color: #cd3146;
   }

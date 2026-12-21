@@ -1,8 +1,11 @@
 <script setup lang="ts">
   import { throwSign, signs, type Rps } from "./rules";
+
   const props = defineProps<{ state: Rps; name: string }>();
   const emit = defineEmits<{ change: [s: Rps] }>();
+
   const last = computed(() => props.state.rounds.at(-1));
+
   const explanation = computed(() => {
     const r = last.value;
     if (!r || props.state.pending !== null) return "";
@@ -10,6 +13,7 @@
     return ["Rock crushes scissors.", "Paper covers rock.", "Scissors cut paper."][r.result === 1 ? r.human : r.bot];
   });
 </script>
+
 <template>
   <div class="surface tabletop">
     <div class="duel">
@@ -18,6 +22,7 @@
         :key="i"
       >
         <strong>{{ i ? name : "You" }}</strong>
+
         <span :key="state.rounds.length">
           <img
             v-if="c !== undefined && state.pending === null"
@@ -26,16 +31,20 @@
           />
           <b v-else>?</b>
         </span>
+
         <strong>{{ state.score[i] }}</strong>
       </div>
+
       <small>VS</small>
     </div>
+
     <p
       v-if="explanation"
       class="table-note"
     >
       {{ explanation }}
     </p>
+
     <div class="sign-choices">
       <button
         v-for="(label, i) in signs"
@@ -50,6 +59,7 @@
         />{{ label }}
       </button>
     </div>
+
     <div class="history">
       <span
         v-for="(r, i) in state.rounds.slice(-9)"
@@ -60,6 +70,7 @@
       >
       <p v-if="!state.rounds.length">First to three wins</p>
     </div>
+
     <p
       v-if="state.rounds.length"
       class="table-note"
@@ -68,6 +79,7 @@
     </p>
   </div>
 </template>
+
 <style scoped>
   .duel {
     display: flex;
@@ -75,6 +87,7 @@
     border-radius: 16px;
     overflow: hidden;
   }
+
   .duel > div {
     flex: 1;
     background: #e4dcff;
@@ -84,9 +97,11 @@
     padding: 22px 0;
     gap: 12px;
   }
+
   .duel > div + div {
     background: #ffe2bd;
   }
+
   .duel span {
     display: grid;
     place-items: center;
@@ -95,17 +110,21 @@
     aspect-ratio: 1;
     animation: pop 0.24s ease-out;
   }
+
   .duel img,
   .sign-choices img {
     width: 100%;
   }
+
   .duel b {
     font: 800 clamp(50px, 8vw, 88px) var(--display);
     opacity: 0.34;
   }
+
   .duel strong:last-child {
     font-size: 33px;
   }
+
   .duel small {
     position: absolute;
     top: 50%;
@@ -117,11 +136,13 @@
     border-radius: 50%;
     font-weight: 850;
   }
+
   .sign-choices {
     display: flex;
     gap: 9px;
     margin-top: 17px;
   }
+
   .sign-choices button {
     flex: 1;
     flex-direction: column;
@@ -130,14 +151,17 @@
     border-radius: 13px;
     padding: 9px 7px 12px;
   }
+
   .sign-choices img {
     max-width: 70px;
   }
+
   .sign-choices button:enabled:hover,
   .sign-choices .chosen {
     border-color: var(--violet);
     background: var(--lav);
   }
+
   .history {
     display: flex;
     justify-content: center;
@@ -145,6 +169,7 @@
     gap: 6px;
     font-size: 14px;
   }
+
   .history span {
     flex: 0 1 29px;
     text-align: center;
@@ -153,10 +178,12 @@
     font-weight: 800;
     background: #f2eff6;
   }
+
   .history .r1 {
     background: #b9efda;
     color: #0e624a;
   }
+
   .history .r2 {
     background: #ffd1ca;
     color: #a63026;

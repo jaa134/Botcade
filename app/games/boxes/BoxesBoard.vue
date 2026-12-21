@@ -2,14 +2,18 @@
   import { vBoardNavigation } from "~/directives/boardNavigation";
   import { Star, Heart } from "@lucide/vue";
   import { playBoxes, adjacent, sides, type Boxes } from "./rules";
+
   const props = defineProps<{ state: Boxes; hints: boolean }>();
   const emit = defineEmits<{ change: [state: Boxes] }>();
+
   const coords = Array.from({ length: 40 }, (_, i) => {
     const vertical = i >= 20;
     const x = vertical ? (i - 20) % 5 : i % 4;
     const y = vertical ? Math.floor((i - 20) / 5) : Math.floor(i / 4);
+
     const start = "ABCDE"[x]! + (y + 1);
     const end = "ABCDE"[x + Number(!vertical)]! + (y + 1 + Number(vertical));
+
     return {
       vertical,
       label: start + " to " + end,
@@ -17,11 +21,14 @@
       top: (y + Number(vertical) * 0.5) * 25 + "%",
     };
   });
+
   const hover = ref(-1);
+
   watch(
     () => props.state,
     () => (hover.value = -1),
   );
+
   const closes = computed(() =>
     props.hints && props.state.turn === 1 && hover.value >= 0 && !props.state.edges[hover.value]
       ? adjacent[hover.value]!.filter((box) =>
@@ -29,10 +36,12 @@
         )
       : [],
   );
+
   function label(i: number) {
     return ["Draw ", "Purple ", "Coral "][props.state.edges[i]!]! + coords[i]!.label;
   }
 </script>
+
 <template>
   <div class="paper">
     <div
@@ -55,6 +64,7 @@
           aria-label="Bot’s box"
         />
       </div>
+
       <button
         v-for="(e, i) in coords"
         :key="i"
@@ -71,6 +81,7 @@
       >
         <span />
       </button>
+
       <i
         v-for="(_, i) in 25"
         :key="'dot' + i"
@@ -78,6 +89,7 @@
       />
     </div>
   </div>
+
   <p class="board-note">
     {{
       closes.length
@@ -86,6 +98,7 @@
     }}
   </p>
 </template>
+
 <style scoped>
   .paper {
     width: 100%;
@@ -103,6 +116,7 @@
     background-position: center;
     container-type: inline-size;
   }
+
   .boxes {
     position: relative;
     margin: 9%;
@@ -112,25 +126,32 @@
     --violet-side: #7656ed;
     --coral-side: #f16854;
   }
+
   .box {
     display: grid;
     place-items: center;
   }
+
   .p1 {
     --ink-color: var(--violet-side);
   }
+
   .p2 {
     --ink-color: var(--coral-side);
   }
+
   .box.preview {
     background: #efeaff;
   }
+
   .box.p1 {
     background: #ddd4ffcc;
   }
+
   .box.p2 {
     background: #ffd6c7cc;
   }
+
   .box svg {
     width: 48%;
     height: 48%;
@@ -139,9 +160,11 @@
     stroke: #33294a;
     animation: pop 0.24s ease-out;
   }
+
   .box.p2 svg {
     fill: #ff7664;
   }
+
   .boxes i {
     pointer-events: none;
     position: absolute;
@@ -152,25 +175,31 @@
     background: #282540;
     box-shadow: 0 0.36cqw #100e27;
   }
+
   .edge {
     position: absolute;
     transform: translate(-50%, -50%);
     width: 20.5cqw;
+
     /* Taper the hit area at the dots to separate adjacent horizontal and vertical lines. */
     clip-path: polygon(0 50%, 27% 0, 73% 0, 100% 50%, 73% 100%, 27% 100%);
     height: min(11cqw, 50px);
     border-radius: 10px;
     touch-action: manipulation;
   }
+
   .edge.vertical {
     transform: translate(-50%, -50%) rotate(90deg);
   }
+
   .edge:active:enabled {
     transform: translate(-50%, -50%);
   }
+
   .edge.vertical:active:enabled {
     transform: translate(-50%, -50%) rotate(90deg);
   }
+
   .edge span {
     flex: none;
     width: 20.5cqw;
@@ -179,13 +208,16 @@
     height: 1.9cqw;
     border-radius: 20px;
   }
+
   .edge.p0 span {
     height: 1cqw;
     background: repeating-linear-gradient(90deg, #d1cfdd 0 1.9cqw, transparent 1.9cqw 3.2cqw);
   }
+
   .edge.latest span {
     animation: line 0.18s ease-out;
   }
+
   .edge.latest:after {
     content: "";
     position: absolute;
@@ -194,21 +226,25 @@
     background: white;
     border-radius: 100%;
   }
+
   .edge.p0:focus-visible span {
     background: #a697fd;
     height: 1.9cqw;
   }
+
   @media (hover: hover) {
     .edge.p0:enabled:hover span {
       background: #a697fd;
       height: 1.9cqw;
     }
   }
+
   @keyframes line {
     from {
       transform: scaleX(0.05);
       transform-origin: left;
     }
+
     to {
       transform: scaleX(1);
       transform-origin: left;

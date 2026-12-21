@@ -1,6 +1,7 @@
 import { face, rank, suits } from "../../../lib/games/cards";
 import { type Eights, eightsMoves } from "./rules";
 import { tableLabels } from "../../../lib/tableInfo";
+
 export { startEights as start } from "./rules";
 
 export function prompt(s: Eights, skill: number): [string, string] {
@@ -10,7 +11,9 @@ export function prompt(s: Eights, skill: number): [string, string] {
     return [thinking, s.last === "pass" ? (s.passes ? "You passed." : "You drew and passed.") : "Choosing a card."];
   if (!eightsMoves(s).length)
     return ["No match", s.stock.length || s.discard.length > 1 ? "Draw one card." : "Pass your turn."];
+
   const top = s.discard.at(-1)!;
+
   return [
     "Your turn",
     s.last === "pass"

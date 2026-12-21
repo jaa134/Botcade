@@ -20,6 +20,7 @@
     >
       <Volume2 />Sound effects<span />
     </button>
+
     <button
       class="setting"
       role="switch"
@@ -28,6 +29,7 @@
     >
       <Sparkles />Show legal moves<span />
     </button>
+
     <button
       class="setting"
       role="switch"
@@ -36,6 +38,7 @@
     >
       <PauseCircle />Pause after each trick<span />
     </button>
+
     <p class="fine-print">
       In Euchre, Hearts and Oh Hell, keep the cards on the table until you’re ready for the next trick.
     </p>

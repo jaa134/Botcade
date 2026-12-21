@@ -19,6 +19,7 @@ function checkout(t) {
   const cwd = join(dir, "source");
   const release = join(cwd, ".output/public");
   const output = join(dir, "outputs");
+
   const env = {
     PATH: process.env.PATH,
     HOME: dir,
@@ -28,7 +29,9 @@ function checkout(t) {
     GIT_COMMITTER_EMAIL: "test@example.com",
     GITHUB_OUTPUT: output,
   };
+
   const git = (...args) => execFileSync("git", args, { cwd, env, encoding: "utf8" }).trim();
+
   mkdirSync(cwd);
   git("init", "-q", "--bare", "-b", "main", remote);
   git("init", "-q", "-b", "main");
@@ -36,8 +39,10 @@ function checkout(t) {
   cpSync("hosting", join(cwd, "hosting"), { recursive: true });
   write(join(cwd, ".gitignore"), ".output/\n");
   write(join(cwd, "package.json"), "{}");
+
   const html =
     '<script src="/_nuxt/main.js"></script><link href="/_nuxt/main.css"><article class="tic-card game-card"></article>buildId:"build1"';
+
   const files = {
     "index.html": html,
     "404.html": html,
@@ -55,17 +60,22 @@ function checkout(t) {
     "_nuxt/main.css": "body{}",
     "_nuxt/bot.worker-test.js": "worker",
   };
+
   for (const [file, body] of Object.entries(files)) {
     write(join(release, file), body);
+
     if (!file.startsWith("_nuxt/") && !file.endsWith(".html")) {
       write(join(cwd, "public", file), body);
     }
   }
+
   git("add", ".");
   git("commit", "-qm", "Source");
   git("push", "-q", "origin", "HEAD:main");
+
   const publish = (sha = git("rev-parse", "HEAD")) => {
     rmSync(output, { force: true });
+
     return spawnSync("bash", ["hosting/publish-production.sh"], {
       cwd,
       env: { ...env, GITHUB_SHA: sha },
@@ -73,7 +83,9 @@ function checkout(t) {
       timeout: 15000,
     });
   };
+
   const production = (...args) => git("--git-dir", remote, ...args, "production");
+
   return { git, publish, production, files, release, output };
 }
 
@@ -81,6 +93,7 @@ test("production starts with only the verified static files and no source histor
   const { git, publish, production, files, output } = checkout(t);
   const source = git("rev-parse", "HEAD");
   const result = publish();
+
   assert.equal(result.status, 0, result.stderr);
   assert.equal(readFileSync(output, "utf8").trim(), "first_release=true");
   assert.deepEqual(production("ls-tree", "-r", "--name-only").split("\n"), Object.keys(files).sort());
@@ -93,12 +106,16 @@ test("production starts with only the verified static files and no source histor
 test("a repeat is a no-op and a new release appends history and drops obsolete chunks", (t) => {
   const { publish, production, release, output } = checkout(t);
   const chunk = join(release, "_nuxt/old.js");
+
   write(chunk, "old");
+
   assert.equal(publish().status, 0);
+
   const first = production("rev-parse");
   assert.equal(publish().status, 0);
   assert(!existsSync(output));
   assert.equal(production("rev-parse"), first);
+
   rmSync(chunk);
   const result = publish();
   assert.equal(result.status, 0, result.stderr);
@@ -110,11 +127,14 @@ test("a repeat is a no-op and a new release appends history and drops obsolete c
 test("a mismatched checkout or outdated main cannot publish", (t) => {
   const { git, publish, production } = checkout(t);
   assert.equal(publish().status, 0);
+
   const previous = production("rev-parse");
   assert.match(publish("wrong").stderr, /differs from the tested commit/);
+
   git("commit", "-qm", "Newer source", "--allow-empty");
   git("push", "-q", "origin", "HEAD:main");
   git("checkout", "-q", "--detach", "HEAD~");
+
   assert.match(publish().stderr, /newer commit/);
   assert.equal(production("rev-parse"), previous);
 });
@@ -122,6 +142,7 @@ test("a mismatched checkout or outdated main cannot publish", (t) => {
 test("an existing source branch is never replaced with a static build", (t) => {
   const { git, publish, production } = checkout(t);
   git("push", "-q", "origin", "HEAD:production");
+
   assert.match(publish().stderr, /contains source code/);
   assert.equal(production("rev-parse"), git("rev-parse", "HEAD"));
 });
@@ -129,16 +150,23 @@ test("an existing source branch is never replaced with a static build", (t) => {
 test("the publisher refuses unexpected files, symlinks, missing assets and stale build metadata", (t) => {
   const { publish, release, production, files } = checkout(t);
   assert.equal(publish().status, 0);
+
   const first = production("rev-parse");
+
   for (const file of [".env", "_nuxt/.hidden/file.js", "app.vue", "package.json", "icons/unlisted.png"]) {
     write(join(release, file), "unapproved");
     assert.notEqual(publish().status, 0);
+
     rmSync(join(release, file.startsWith("_nuxt/") ? "_nuxt/.hidden" : file), { recursive: true });
   }
+
   const link = join(release, "art/linked.svg");
   symlinkSync("tic.svg", link);
+
   assert.notEqual(publish().status, 0);
+
   rmSync(link);
+
   for (const file of [
     "art/tic.svg",
     "icons/maskable-512.png",
@@ -150,10 +178,14 @@ test("the publisher refuses unexpected files, symlinks, missing assets and stale
   ]) {
     const path = join(release, file);
     rmSync(path);
+
     assert.notEqual(publish().status, 0);
+
     write(path, files[file]);
   }
+
   write(join(release, "_nuxt/builds/latest.json"), '{"id":"stale"}');
+
   assert.notEqual(publish().status, 0);
   assert.equal(production("rev-parse"), first);
 });

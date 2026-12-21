@@ -1,6 +1,7 @@
 import { bots } from "./types";
 
 const seats = [0, 1, 2, 3] as const;
+
 export type Seat = (typeof seats)[number];
 
 export function seatAt(position: number): Seat {

@@ -5,6 +5,7 @@
 
   const props = defineProps<{ match: Match; info: MatchInfo }>();
   const emit = defineEmits<{ close: [] }>();
+
   const current = computed(() => gameById(props.match.id));
 </script>
 
@@ -17,6 +18,7 @@
       <strong>Goal</strong>
       <p>{{ current.goal }}</p>
     </div>
+
     <div
       v-if="!match.result"
       class="rule-step"
@@ -24,6 +26,7 @@
       <strong>{{ info.status }}</strong>
       <p>{{ info.message }}</p>
     </div>
+
     <ol>
       <li
         v-for="rule in current.rules"
@@ -32,6 +35,7 @@
         {{ rule }}
       </li>
     </ol>
+
     <button
       class="primary full"
       @click="emit('close')"
@@ -40,20 +44,24 @@
     </button>
   </BaseModal>
 </template>
+
 <style scoped>
   .rule-goal {
     padding: 12px 15px;
     background: var(--lav);
     border-radius: 14px;
   }
+
   .rule-step {
     margin-top: 14px;
   }
+
   .rule-step strong,
   .rule-goal strong {
     font-size: 17px;
     color: var(--deep);
   }
+
   .rule-step p,
   .rule-goal p {
     color: var(--ink);

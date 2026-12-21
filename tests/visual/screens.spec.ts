@@ -37,25 +37,31 @@ for (const [device, viewport] of Object.entries({
 })) {
   test.describe(device, () => {
     test.use({ viewport, reducedMotion: "reduce" });
+
     for (const screen of ["library", "checkers", "euchre"]) {
       test(screen, async ({ page }) => {
         if (screen === "library") await library(page);
+
         if (screen === "checkers") {
           await page.goto("/#checkers-2");
           await expect(page.locator(".checker")).toHaveCount(24);
         }
+
         if (screen === "euchre") {
           const profile = newProfile();
           profile.saves["euchre-2"] = { bot: 2, state: euchre };
           await restoreProfile(page, profile);
           await page.goto("/#euchre-2");
+
           await expect(page.locator(".card-rack .playing-card")).toHaveCount(5);
           await expect(page.locator(".scoreboard")).toBeAttached();
         }
+
         await page.evaluate(async () => {
           await document.fonts.ready;
           await Promise.all([...document.images].map((image) => image.decode()));
         });
+
         await expect(page).toHaveScreenshot(`${screen}-${device}.png`, {
           animations: "disabled",
           maxDiffPixelRatio: 0.001,

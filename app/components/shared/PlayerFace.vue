@@ -1,6 +1,7 @@
 <script setup lang="ts">
   defineProps<{ color: string }>();
 </script>
+
 <template>
   <span
     class="player-face"

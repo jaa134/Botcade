@@ -5,7 +5,9 @@
 
   const props = defineProps<{ state: Lines; name: string }>();
   const emit = defineEmits<{ change: [state: Lines] }>();
+
   const hover = ref(-1);
+
   const human = computed(() => !props.state.result && props.state.turn === 1);
 
   watch(
@@ -18,13 +20,16 @@
   const note = computed(() => {
     const s = props.state;
     if (s.result) return s.line.length ? "The highlighted spaces form the winning line." : "Every space is filled.";
+
     if (s.last < 0)
       return s.id === "tic"
         ? "Three across, down or diagonally wins."
         : "Pick anywhere in a column. Discs fall to the lowest open space.";
+
     const last = s.turn === 1 ? props.name : "You";
     if (s.id === "four")
       return last + " dropped " + (s.turn === 1 ? "yellow" : "coral") + " in column " + ((s.last % 7) + 1) + ".";
+
     const square = [
       "top left",
       "top center",
@@ -36,8 +41,10 @@
       "bottom center",
       "bottom right",
     ][s.last];
+
     return last + " played " + (s.turn === 1 ? "O" : "X") + " · " + square;
   });
+
   function select(index: number) {
     if (human.value && landing(props.state, index) >= 0) {
       emit("change", playLine(props.state, index));
@@ -76,12 +83,15 @@
       />
     </button>
   </div>
+
   <p class="board-note">{{ note }}</p>
 </template>
+
 <style scoped>
   .four .recent:not(.winner) .disc {
     box-shadow: inset 0 0 0 3px #ffffffc9;
   }
+
   .tic .recent:not(.winner) {
     background: #fff5c9;
   }

@@ -1,7 +1,9 @@
 <script setup lang="ts">
   import type { Bot } from "~~/lib/games/types";
+
   defineProps<{ bot: Bot }>();
 </script>
+
 <template>
   <span
     class="bot-face"
@@ -44,6 +46,7 @@
               :fill="bot.id === 'pip' ? '#ff815d' : '#ffcf50'"
             />
           </g>
+
           <rect
             x="7"
             y="36"
@@ -51,6 +54,7 @@
             height="18"
             rx="6"
           />
+
           <rect
             x="13"
             y="23"
@@ -59,12 +63,14 @@
             rx="16"
           />
         </g>
+
         <path
           d="M20 36Q22 28 34 28"
           stroke="white"
           opacity=".68"
           stroke-width="3.5"
         />
+
         <rect
           x="19"
           y="33"
@@ -74,6 +80,7 @@
           fill="#222039"
           stroke-width="1"
         />
+
         <g
           :stroke="bot.id === 'byte' ? '#8df5ff' : bot.id === 'pip' ? '#ffe498' : 'white'"
           stroke-width="3.9"
@@ -94,6 +101,7 @@
             v-else
             d="M30 41v5m20 -5v5"
           />
+
           <path
             v-if="bot.id !== 'nova'"
             d="M36 49q4 5 8 0"
@@ -105,6 +113,7 @@
             stroke-width="2.5"
           />
         </g>
+
         <path
           v-if="bot.id === 'sprout' || bot.id === 'ace'"
           d="M27 51h3m20 0h3"

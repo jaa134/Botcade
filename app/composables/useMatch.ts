@@ -11,10 +11,12 @@ export function useMatch(profile: Profile) {
   const match = shallowRef<Match>();
   let activeRules: GameRules | undefined;
   const skill = ref<Opponent>(2);
+
   const info = computed(() => {
     const state = match.value;
     return state && matchInfo(state, skill.value, activeRules?.prompt(state, skill.value));
   });
+
   const previous = shallowRef<Match[]>([]);
   const key = computed(() => (match.value ? pairing(match.value.id, skill.value) : ""));
   const undoAvailable = computed(() => previous.value.length > 0 && !match.value?.result);
@@ -31,10 +33,13 @@ export function useMatch(profile: Profile) {
     activeRules = rules;
     skill.value = isSolo(id) ? soloSeat : opponent;
     previous.value = [];
+
     const pair = pairing(id, skill.value);
     const saved = profile.saves[pair];
+
     if (saved && !rules.canResume(saved.state)) removeSave(profile, pair);
     const resume = profile.saves[pair];
+
     // The worker needs a plain structured-cloneable state, including after a reload.
     match.value = resume ? structuredClone(toRaw(resume.state)) : rules.start();
     if (!resume && gameById(id).saveOpening) save();
@@ -42,6 +47,7 @@ export function useMatch(profile: Profile) {
 
   function restart() {
     if (!match.value || !activeRules) return;
+
     clearSave();
     open(match.value.id, skill.value, activeRules);
   }
@@ -49,21 +55,26 @@ export function useMatch(profile: Profile) {
   function commit(state: Match) {
     const old = match.value;
     if (!old || old.result || state === old || state.id !== old.id) return false;
+
     // A forced sequence of jumps is one decision for Undo.
     const continuingJump = old.id === "checkers" && old.forced !== null;
+
     if (old.turn === 1 && gameById(old.id).canUndo && !continuingJump) {
       previous.value = [...previous.value, old].slice(-undoLimit);
     }
+
     match.value = state;
     if (state.result) {
       clearSave();
       profile.history.push({ id: state.id, bot: skill.value, result: state.result });
     } else save();
+
     return true;
   }
 
   function undo() {
     if (!undoAvailable.value) return;
+
     match.value = previous.value.at(-1)!;
     previous.value = previous.value.slice(0, -1);
     save();

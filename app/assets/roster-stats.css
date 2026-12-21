@@ -1,42 +1,52 @@
 .page-title {
   margin: 18px 0 34px;
 }
+
 .page-title p {
   font-size: 18px;
   margin-top: 8px;
 }
+
 .roster,
 .stat-row {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 20px;
 }
+
 .surface {
   padding: 26px;
 }
+
 .roster-heading,
 .stat-row article {
   display: flex;
   align-items: center;
   gap: 16px;
 }
+
 .roster .bot-face {
   width: 76px;
 }
+
 .roster .surface {
   display: flex;
   flex-direction: column;
   gap: 18px;
 }
+
 .roster p {
   flex: 1;
 }
+
 .roster small {
   margin-top: 6px;
 }
+
 .stat-row {
   margin-bottom: 26px;
 }
+
 .stat-row .lucide {
   width: 52px;
   height: 52px;
@@ -45,13 +55,16 @@
   background: var(--lav);
   border-radius: 15px;
 }
+
 .stat-row span {
   font-weight: 550;
   color: var(--muted);
 }
+
 .stat-row h2 {
   margin-top: 4px;
 }
+
 select,
 input {
   border-radius: 12px;
@@ -60,35 +73,44 @@ input {
   background: white;
   font-weight: 600;
 }
+
 select {
   min-width: 135px;
   cursor: pointer;
 }
+
 table {
   border-collapse: collapse;
   width: 100%;
   text-align: center;
 }
+
 td,
 th {
   padding: 12px;
 }
+
 th:first-child {
   text-align: left;
 }
+
 tbody tr {
   border-top: 1px solid var(--line);
 }
+
 td {
   font-variant-numeric: tabular-nums;
 }
+
 th button {
   text-align: left;
   gap: 13px;
 }
+
 th button:hover {
   color: var(--violet);
 }
+
 th img,
 .game-list img {
   width: 66px;

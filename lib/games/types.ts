@@ -1,7 +1,9 @@
 export type { GameId } from "../catalog";
+
 export type Player = 1 | 2;
 export type Result = Player | "draw" | null;
 export type Cell = Player | 0;
+
 export const winner = (one: number, two: number): NonNullable<Result> => (one === two ? "draw" : one > two ? 1 : 2);
 export const other = (p: Player): Player => (p === 1 ? 2 : 1);
 export const pick = <T>(a: T[]): T => a[Math.floor(Math.random() * a.length)]!;
@@ -18,6 +20,7 @@ export const bots = [
     color: "#ffe59f",
     shell: "#ffc74b",
   },
+
   {
     id: "sprout",
     name: "Sprout",
@@ -28,6 +31,7 @@ export const bots = [
     color: "#c6ecd2",
     shell: "#73d898",
   },
+
   {
     id: "byte",
     name: "Byte",
@@ -38,6 +42,7 @@ export const bots = [
     color: "#ded5ff",
     shell: "#a791ff",
   },
+
   {
     id: "dash",
     name: "Dash",
@@ -48,6 +53,7 @@ export const bots = [
     color: "#ffd2c3",
     shell: "#ff8d6e",
   },
+
   {
     id: "nova",
     name: "Nova",
@@ -58,6 +64,7 @@ export const bots = [
     color: "#c0e6ff",
     shell: "#6abffa",
   },
+
   {
     id: "ace",
     name: "Ace",
@@ -69,7 +76,9 @@ export const bots = [
     shell: "#ff88b9",
   },
 ] as const;
+
 export type Bot = (typeof bots)[number];
 
 export type BotSkill = Bot["skill"];
+
 export const isBotSkill = (value: unknown): value is BotSkill => bots.some((bot) => bot.skill === value);

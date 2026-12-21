@@ -1,4 +1,5 @@
 import { registry } from "./games";
+
 export const games = [
   {
     id: "checkers",
@@ -17,6 +18,7 @@ export const games = [
       "Win by leaving your opponent without a legal move. Three repeats or 80 turns without a capture or crown give a draw.",
     ],
   },
+
   {
     id: "four",
     goal: "Connect four coral discs in a row before the yellow discs do.",
@@ -32,6 +34,7 @@ export const games = [
       "Line up four discs horizontally, vertically or diagonally before your opponent. Fill the board with no winner for a draw.",
     ],
   },
+
   {
     id: "tic",
     goal: "Make a line of three Xs before your opponent makes three Os.",
@@ -47,6 +50,7 @@ export const games = [
       "Get three in a row across, down or diagonally to win. If the board fills without a line, the game is a draw.",
     ],
   },
+
   {
     id: "chess",
     goal: "Checkmate the black king. You play White.",
@@ -64,6 +68,7 @@ export const games = [
       "Deliver checkmate by attacking the king with no escape. Stalemate, insufficient material, threefold repetition and the fifty-move rule are automatic draws.",
     ],
   },
+
   {
     id: "dice",
     goal: "Score more points than your opponent over 12 rounds. Each row scores once.",
@@ -81,6 +86,7 @@ export const games = [
       "Five alike earns 50 points. Any roll scores the sum of the dice. The higher total after 12 rounds wins.",
     ],
   },
+
   {
     id: "reversi",
     goal: "Finish with more black discs than white discs.",
@@ -97,6 +103,7 @@ export const games = [
       "If you have no move, your turn passes automatically. When neither player can move, the player with more discs wins.",
     ],
   },
+
   {
     id: "mancala",
     goal: "Collect more stones in your store on the right than the bot collects on the left.",
@@ -114,6 +121,7 @@ export const games = [
       "When a row empties, the other player collects the stones left on their side. Whoever has more stones in their store wins.",
     ],
   },
+
   {
     id: "boxes",
     goal: "Close more boxes than the bot. Your boxes have stars. The bot’s have hearts.",
@@ -130,6 +138,7 @@ export const games = [
       "When all 16 boxes are claimed, the player with more boxes wins.",
     ],
   },
+
   {
     id: "fleet",
     goal: "Find and sink the other fleet before it sinks yours.",
@@ -147,6 +156,7 @@ export const games = [
       "Sink all three enemy ships first to win.",
     ],
   },
+
   {
     id: "hearts",
     goal: "Avoid penalty cards. Have the lowest total when a player reaches 100.",
@@ -164,6 +174,7 @@ export const games = [
       "Take all 26 points to shoot the moon. The others each get 26 and you get zero. When anyone reaches 100, the lowest score wins.",
     ],
   },
+
   {
     id: "dominoes",
     goal: "Play all your tiles first. If both players pass, the hand with fewer pips wins.",
@@ -181,6 +192,7 @@ export const games = [
       "Empty your hand first to win. If both players pass in succession, the lower total of remaining pips wins.",
     ],
   },
+
   {
     id: "eights",
     goal: "Play your last card before your opponent does.",
@@ -198,6 +210,7 @@ export const games = [
       "Empty your hand first. If neither player can draw or play, the lower hand value wins. Eights count 50, face cards 10, aces 1 and others their number.",
     ],
   },
+
   {
     id: "rps",
     goal: "Win three throws. Ties don’t change either score.",
@@ -214,6 +227,7 @@ export const games = [
       "Stronger bots learn from previous rounds. They cannot see your current choice.",
     ],
   },
+
   {
     id: "euchre",
     goal: "First team to 10 points wins. The team choosing trump must win at least 3 of the 5 tricks in a hand.",
@@ -234,6 +248,7 @@ export const games = [
       "The team calling trump earns 1 for three or four tricks, 2 for all five, or 4 for all five alone. If the callers win fewer than three, the defenders get 2.",
     ],
   },
+
   {
     id: "gin",
     goal: "Reach 100 points by grouping your cards and leaving fewer unmatched points than your opponent.",
@@ -252,6 +267,7 @@ export const games = [
       "If two stock cards remain after a discard without a knock, neither player scores. First to 100 wins.",
     ],
   },
+
   {
     id: "blackjack",
     goal: "Outscore the bot over five hands. Each of you plays against the same dealer.",
@@ -269,6 +285,7 @@ export const games = [
       "Beat the dealer for +1, lose for −1, or tie for 0. A two-card 21 beats any other 21 and wins +2 unless the dealer also has blackjack. Highest total after five hands wins.",
     ],
   },
+
   {
     id: "ohhell",
     goal: "Predict how many tricks you’ll win. Earn the most points over nine hands.",
@@ -286,6 +303,7 @@ export const games = [
       "Score one point per trick and 10 extra for meeting your bid exactly, including a bid of zero. Highest total wins.",
     ],
   },
+
   {
     id: "president",
     goal: "Earn the most points over four hands by getting rid of your cards early.",
@@ -304,6 +322,7 @@ export const games = [
       "Highest score after four hands wins.",
     ],
   },
+
   {
     id: "minesweeper",
     goal: "Uncover every safe square without hitting a mine. Flags are optional.",
@@ -320,6 +339,7 @@ export const games = [
       "In Reveal mode, select an open number with the matching number of flags around it to open its remaining neighbors. An incorrect flag can expose a mine.",
     ],
   },
+
   {
     id: "freecell",
     goal: "Move the whole deck to the four suit piles, from ace up to king.",
@@ -337,6 +357,7 @@ export const games = [
       "Cards on foundations stay there. Use Undo to try a different path. Finish appears when the remaining cards can all move home.",
     ],
   },
+
   {
     id: "solitaire",
     goal: "Move all 52 cards to the four suit piles, from ace up to king.",
@@ -357,6 +378,7 @@ export const games = [
 ] as const;
 
 export type GameId = (typeof games)[number]["id"];
+
 export const isSolo = (id: GameId) => registry[id].bot === null;
 export const competitiveGames = games.filter((g) => !isSolo(g.id));
 export const gameById = (id: GameId) => ({ ...games.find((g) => g.id === id)!, ...registry[id] });

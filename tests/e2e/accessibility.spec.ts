@@ -19,6 +19,7 @@ for (const sample of samples) {
   test(`accessibility · ${sample}`, async ({ page }) => {
     if (sample === "library" || sample === "picker") {
       await library(page);
+
       if (sample === "picker") {
         await page.locator(".chess-card .pick-game").click();
         await expect(page.getByRole("dialog")).toBeVisible();
@@ -28,10 +29,13 @@ for (const sample of samples) {
       if (sample === "bots" || sample === "stats") await expect(page.locator(".page-title")).toBeVisible();
       else await expect(button(page, "How to play")).toBeVisible();
     }
+
     await page.evaluate(() => document.fonts.ready);
+
     const { violations } = await new AxeBuilder({ page })
       .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
       .analyze();
+
     expect(
       violations.map(({ id, nodes }) => ({
         id,

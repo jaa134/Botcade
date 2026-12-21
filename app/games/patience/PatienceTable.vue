@@ -13,20 +13,27 @@
     type Pile,
     type Source,
   } from "./rules";
+
   const props = defineProps<{ state: Patience; hints: boolean }>();
   const emit = defineEmits<{ change: [state: Patience] }>();
+
   const selected = ref<Source | null>(null);
   const message = ref("");
+
   const free = computed(() => props.state.id === "freecell");
   const finish = computed(() => finishPatience(props.state));
   const count = computed(() => props.state.foundations.reduce((n, p) => n + p.length, 0));
   const from = (pile: Pile, count = 1): Source => ({ ...pile, count });
+
   const highlighted = (pile: Pile, n = 1) =>
     !!selected.value && samePile(selected.value, pile) && selected.value.count >= n;
+
   const target = (pile: Pile) => !!(props.hints && selected.value && canPlace(props.state, selected.value, pile));
+
   const top = computed(() => {
     const s = props.state;
     const piles: { pile: Pile; title: string; card: number | undefined; placeholder: string }[] = [];
+
     s.cells.forEach((c, index) =>
       piles.push({
         pile: { kind: "cell", index },
@@ -35,7 +42,9 @@
         placeholder: "+",
       }),
     );
+
     if (!free.value) piles.push({ pile: { kind: "waste" }, card: s.waste.at(-1), title: "Waste", placeholder: "–" });
+
     s.foundations.forEach((p, index) =>
       piles.push({
         pile: { kind: "foundation", index },
@@ -44,26 +53,34 @@
         placeholder: symbols[index]!,
       }),
     );
+
     return piles;
   });
+
   const column = (index: number): Pile => ({ kind: "column", index });
+
   function reset() {
     selected.value = null;
     message.value = "";
   }
+
   watch(() => props.state, reset);
+
   function blocked(pile: Pile, count: number) {
     const s = props.state;
     if (pile.kind === "waste") return "Draw from the stock to put a card here.";
+
     if (pile.kind === "foundation")
       return count > 1
         ? "Move one card at a time to a foundation."
         : s.foundations[pile.index]!.length
           ? "Build up by suit on each foundation."
           : "Start here with the ace of " + suits[pile.index]!.toLowerCase() + ".";
+
     if (pile.kind === "cell") return "A free cell holds one card.";
     if (!free.value && !s.columns[pile.index]!.length)
       return "Only a king or a run starting with a king can fill an empty column.";
+
     const capacity = runCapacity(s, pile.index);
     if (free.value && count > capacity)
       return (
@@ -71,16 +88,21 @@
       );
     return "Build down by one in alternating colors.";
   }
+
   function choose(pile: Pile, n = 1) {
     const s = props.state;
     const current = selected.value;
+
     if (s.result) return;
+
     message.value = "";
     if (current && samePile(current, pile) && n === current.count) return reset();
+
     if (current && canPlace(s, current, pile)) {
       emit("change", moveCards(s, current, pile));
       return;
     }
+
     if (
       current &&
       !samePile(current, pile) &&
@@ -90,6 +112,7 @@
       message.value = blocked(pile, current.count);
       return;
     }
+
     const start = from(pile, n);
     if (sourceCards(s, start).length) {
       selected.value = start;
@@ -103,6 +126,7 @@
     else if (free.value && pile.kind === "foundation") message.value = "Cards on a foundation stay there in FreeCell.";
     else message.value = free.value ? "Select a card or an alternating run." : "Select a face-up card or run.";
   }
+
   const tip = computed(
     () =>
       message.value ||
@@ -115,6 +139,7 @@
           : "Draw one · Build down in alternating colors"),
   );
 </script>
+
 <template>
   <div class="surface tabletop patience">
     <div class="patience-title">
@@ -127,6 +152,7 @@
         <WandSparkles />Finish</button
       ><span v-else>{{ free ? "FreeCell" : "Draw one" }}</span>
     </div>
+
     <div
       class="felt lanes"
       :class="{ free }"
@@ -138,6 +164,7 @@
         <template v-else><span>Stock</span><span>Waste</span></template>
         <span>Foundations · A–K</span>
       </div>
+
       <div class="row reserve">
         <button
           v-if="!free"
@@ -150,6 +177,7 @@
             state.stock.length
           }}</small>
         </button>
+
         <button
           v-for="item in top"
           :key="item.title"
@@ -169,6 +197,7 @@
           /><span v-else>{{ item.placeholder }}</span>
         </button>
       </div>
+
       <div class="row tableau">
         <div
           v-for="(stack, i) in state.columns"
@@ -185,6 +214,7 @@
           >
             {{ free ? "+" : "K" }}
           </button>
+
           <button
             v-for="(card, j) in stack"
             :key="card"
@@ -209,6 +239,7 @@
         </div>
       </div>
     </div>
+
     <p
       class="table-note"
       aria-live="polite"
@@ -217,6 +248,7 @@
     </p>
   </div>
 </template>
+
 <style scoped>
   .patience-title {
     display: flex;
@@ -226,31 +258,37 @@
     margin-bottom: 12px;
     color: var(--muted);
   }
+
   .patience-title strong {
     font-size: 17px;
     color: var(--ink);
   }
+
   .patience-title .secondary {
     min-height: 32px;
     font-size: 14px;
     padding: 0 12px;
   }
+
   .lanes {
     padding: clamp(6px, 1vw, 14px);
     --columns: 7;
     --width: 13.55cqw;
     user-select: none;
   }
+
   .lanes.free {
     --columns: 8;
     --width: 11.7cqw;
   }
+
   .row {
     display: grid;
     grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
     gap: 0.85cqw;
     align-items: start;
   }
+
   .labels {
     color: white;
     font-weight: 650;
@@ -258,21 +296,26 @@
     text-align: center;
     margin: 2px 0 7px;
   }
+
   .free .labels span:first-child {
     grid-column: span 4;
   }
+
   .labels span:last-child {
     grid-column: -5 / -1;
   }
+
   .tableau {
     margin: 4cqw 0 0;
     border-top: 1px dashed #ffffff57;
     padding-top: 3cqw;
     min-height: 52cqw;
   }
+
   .lanes:not(.free) .reserve .spot:nth-child(3) {
     grid-column: 4;
   }
+
   .spot,
   .strip {
     position: relative;
@@ -285,9 +328,11 @@
     background: #114e464d;
     box-shadow: inset 0 0 0 1.5px #ffffff5e;
   }
+
   .spot.red {
     color: #ffbcaf;
   }
+
   .spot small {
     font: bold clamp(10px, 2.5cqw, 14px) var(--display);
     padding: 1px 5px;
@@ -298,6 +343,7 @@
     background: var(--ink);
     color: white;
   }
+
   .strip {
     background: #fffefa;
     color: #242139;
@@ -308,17 +354,21 @@
       0 2px 3px #201e3838;
     gap: 0;
   }
+
   .strip.red {
     color: #ce304d;
   }
+
   .strip:not(:last-child) {
     margin-bottom: calc(var(--width) * -0.95);
   }
+
   .strip.covered {
     background: repeating-linear-gradient(45deg, #7352d9 0 5px, #8969f4 5px 10px);
     box-shadow: inset 0 0 0 2px white;
     margin-bottom: calc(var(--width) * -1.18);
   }
+
   .strip span {
     font: 740 calc(var(--width) * 0.34)/1.33 var(--display);
     letter-spacing: -0.04em;
@@ -328,16 +378,19 @@
     width: 94%;
     padding: 0 3%;
   }
+
   .strip i {
     font:
       normal calc(var(--width) * 0.37)/1 Georgia,
       serif;
   }
+
   .strip b {
     font:
       normal calc(var(--width) * 0.77)/1.1 Georgia,
       serif;
   }
+
   .lanes .active,
   .lanes .target,
   .lanes button:focus-visible {
@@ -345,40 +398,51 @@
     outline-offset: 0;
     z-index: 1;
   }
+
   .lanes .target {
     outline-color: #80ffd2;
   }
+
   .lanes .active {
     background: #fff2bd;
     transform: translateY(-2px);
   }
+
   .lanes button:enabled:hover {
     filter: brightness(1.07);
   }
+
   @container play (max-width: 510px) {
     .patience.surface {
       padding: 6px;
     }
+
     .patience-title {
       margin: 4px 5px 10px;
     }
+
     .lanes {
       padding: 5px;
       border-width: 3px;
     }
+
     .strip:not(:last-child) {
       margin-bottom: calc(var(--width) * -0.82);
     }
+
     .strip.covered {
       margin-bottom: calc(var(--width) * -1.1);
     }
+
     .strip span {
       font-size: calc(var(--width) * 0.385);
       line-height: 1.45;
     }
+
     .strip i {
       font-size: calc(var(--width) * 0.4);
     }
+
     .lanes .active,
     .lanes .target {
       outline-width: 2px;

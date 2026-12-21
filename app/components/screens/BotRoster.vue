@@ -1,13 +1,16 @@
 <script setup lang="ts">
   import { ArrowRight } from "@lucide/vue";
   import { bots } from "~~/lib/games/types";
+
   const emit = defineEmits<{ chooseBot: [skill: number] }>();
 </script>
+
 <template>
   <div class="page-title">
     <h1>Meet the bots</h1>
     <p>Choose an opponent to start a game.</p>
   </div>
+
   <section class="roster">
     <article
       v-for="b in bots"
@@ -16,6 +19,7 @@
     >
       <div class="roster-heading">
         <BotFace :bot="b" />
+
         <div>
           <h2>{{ b.name }}</h2>
           <small
@@ -27,6 +31,7 @@
           >
         </div>
       </div>
+
       <p>{{ b.info }}</p>
       <button
         class="secondary"

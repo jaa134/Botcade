@@ -3,29 +3,38 @@
   import { nextDeal, handSizes, type Tricks } from "./rules";
   import { suits } from "~~/lib/games/cards";
   import { roundReason, trickReport } from "./match";
+
   const props = defineProps<{ state: Tricks; skill: number }>();
   const emit = defineEmits<{ change: [state: Tricks] }>();
+
   const select = (i: number) => seatName(i, props.skill);
   const last = computed(() => trickReport(props.state, props.state.previous, props.skill));
+
   const hearts = computed(() => props.state.id === "hearts");
   const ohHell = computed(() => props.state.id === "ohhell");
   const partnerTricks = computed(() => props.state.taken[0]! + props.state.taken[2]!);
+
   const outcome = computed(() => {
     const s = props.state;
     if (ohHell.value) return "Hand " + (s.deal + 1) + " of " + handSizes.length;
+
     if (hearts.value) {
       const moon = s.taken.indexOf(26);
       return moon >= 0 ? select(moon) + " shot the moon!" : "Hand " + (s.deal + 1) + " complete";
     }
+
     if (!s.points[s.maker]) return teamName(s.maker + 1) + " scored 2";
     return teamName(s.maker) + " scored " + s.points[s.maker];
   });
+
   const teamName = (i: number) => (i % 2 ? "Their team" : "Your team");
 </script>
+
 <template>
   <div class="round-panel">
     <h3>{{ outcome }}</h3>
     <p class="summary">{{ roundReason(state, skill) }}</p>
+
     <table v-if="ohHell">
       <thead>
         <tr>
@@ -36,6 +45,7 @@
           <th>Total</th>
         </tr>
       </thead>
+
       <tbody>
         <tr
           v-for="(score, i) in state.scores"
@@ -49,6 +59,7 @@
         </tr>
       </tbody>
     </table>
+
     <table v-else-if="hearts">
       <thead>
         <tr>
@@ -57,6 +68,7 @@
           <th>Total</th>
         </tr>
       </thead>
+
       <tbody>
         <tr
           v-for="(_, i) in state.scores"
@@ -68,6 +80,7 @@
         </tr>
       </tbody>
     </table>
+
     <table v-else>
       <thead>
         <tr>
@@ -77,6 +90,7 @@
           <th>Total</th>
         </tr>
       </thead>
+
       <tbody>
         <tr
           v-for="i in [0, 1]"
@@ -89,8 +103,10 @@
         </tr>
       </tbody>
     </table>
+
     <details v-if="last">
       <summary>Last trick · {{ last.name }} won with {{ last.card }}</summary>
+
       <div class="recap">
         <div
           v-for="play in state.previous"
@@ -100,10 +116,12 @@
           <PlayingCard :card="play.card" /><span>{{ select(play.seat) }}</span>
         </div>
       </div>
+
       <p>
         {{ select(state.previous[0]!.seat) }} led {{ suits[last.lead] }}. {{ last.card }} was the {{ last.reason }}.
       </p>
     </details>
+
     <p v-if="state.result">
       {{ ohHell ? "Highest total wins." : hearts ? "Lowest total wins." : "First team to 10 wins." }}
     </p>
@@ -116,26 +134,31 @@
     </button>
   </div>
 </template>
+
 <style scoped>
   .summary,
   details {
     font-size: 14px;
     line-height: 1.45;
   }
+
   details {
     margin: 0 auto 18px;
   }
+
   summary {
     color: var(--deep);
     font-weight: 700;
     cursor: pointer;
   }
+
   .recap {
     display: flex;
     justify-content: center;
     gap: 14px;
     margin: 14px 0 6px;
   }
+
   .recap > div {
     display: grid;
     width: min(18%, 56px);
@@ -143,6 +166,7 @@
     font-weight: 650;
     font-size: 13px;
   }
+
   .won .playing-card {
     outline: 3px solid #ffc635;
   }

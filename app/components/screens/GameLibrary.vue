@@ -5,6 +5,7 @@
   import { savedBot, type Profile } from "~~/lib/profile";
 
   const props = defineProps<{ profile: Profile }>();
+
   const emit = defineEmits<{
     chooseGame: [id: GameId];
     chooseBot: [skill: number];
@@ -12,7 +13,9 @@
     quick: [];
     roster: [];
   }>();
+
   const filter = defineModel<string>("filter", { required: true });
+
   const filters = ["All games", "Board", "Cards", "Dice & more", "Solo", "Favorites"];
 
   const visible = computed(() =>
@@ -27,6 +30,7 @@
     ),
   );
 </script>
+
 <template>
   <section class="hero">
     <img
@@ -34,6 +38,7 @@
       alt=""
       class="mascot"
     />
+
     <div class="hero-text">
       <h1>Ready to play?</h1>
       <p>Challenge a bot or play solo.</p>
@@ -45,9 +50,11 @@
       </button>
     </div>
   </section>
+
   <section class="shelf">
     <div class="section-heading library-heading">
       <h2>Game library</h2>
+
       <div class="filters">
         <button
           v-for="option in filters"
@@ -59,6 +66,7 @@
         </button>
       </div>
     </div>
+
     <div
       v-if="visible.length"
       class="games-grid"
@@ -80,6 +88,7 @@
               :src="'/art/' + g.id + '.svg'"
               alt=""
           /></span>
+
           <span class="card-info">
             <span
               ><strong>{{ g.title }}</strong
@@ -89,9 +98,11 @@
                 ><Play />Resume</small
               ><small v-else><Clock3 />{{ isSolo(g.id) ? "Solo · " : "" }}{{ g.time }}</small></span
             >
+
             <span class="play-dot"><Play /></span>
           </span>
         </button>
+
         <button
           class="fav"
           :aria-label="'Favorite ' + g.title"
@@ -102,6 +113,7 @@
         </button>
       </article>
     </div>
+
     <div
       v-else
       class="empty"
@@ -117,6 +129,7 @@
       </button>
     </div>
   </section>
+
   <section class="shelf lineup">
     <div class="section-heading">
       <h2>Meet the bots</h2>
@@ -127,6 +140,7 @@
         View all <ArrowRight />
       </button>
     </div>
+
     <div class="bot-row">
       <button
         v-for="b in bots"

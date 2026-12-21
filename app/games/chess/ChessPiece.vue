@@ -1,6 +1,7 @@
 <script setup lang="ts">
   defineProps<{ type: string; white: boolean }>();
 </script>
+
 <template>
   <svg
     viewBox="0 0 56 56"
@@ -21,6 +22,7 @@
         rx="2.5"
       />
     </g>
+
     <g v-if="type === 'n'">
       <path d="M13 43Q14 35 26 29L29 23L18 27L12 31L6 25L17 11L24 9L20 3L31 6Q50 10 43 43Z" />
       <path
@@ -29,6 +31,7 @@
         :stroke="white ? '#211e36' : '#f0eafa'"
       />
     </g>
+
     <g v-if="type === 'r'">
       <path d="M12 42L16 36V20L11 16V6H18V12H24V6H32V12H38V6H45V16L40 20V36L44 42Z" />
       <path
@@ -36,6 +39,7 @@
         :stroke="white ? '#211e36' : '#f0eafa'"
       />
     </g>
+
     <g v-if="type === 'b'">
       <circle
         cx="28"
@@ -48,6 +52,7 @@
         :stroke="white ? '#211e36' : '#f0eafa'"
       />
     </g>
+
     <g v-if="type === 'q'">
       <path d="M14 42L7 15L20 27L28 9L36 27L49 15L42 42Z" />
       <circle
@@ -55,21 +60,25 @@
         cy="15"
         r="3.8"
       />
+
       <circle
         cx="28"
         cy="8"
         r="4"
       />
+
       <circle
         cx="49"
         cy="15"
         r="3.8"
       />
+
       <path
         d="M14 35Q28 32 42 35"
         :stroke="white ? '#211e36' : '#f0eafa'"
       />
     </g>
+
     <g v-if="type === 'k'">
       <path
         d="M28 4V18M22 9H34"
@@ -82,6 +91,7 @@
         :stroke="white ? '#211e36' : '#f0eafa'"
       />
     </g>
+
     <path d="M13 41H43L47 48Q48 51 44 51H12Q8 51 9 48Z" />
   </svg>
 </template>

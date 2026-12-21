@@ -5,6 +5,7 @@
 
   import type { Checkers } from "~/games/checkers/rules";
   import type { ChessState } from "~/games/chess/rules";
+
   const props = defineProps<{
     state: ChessState | Checkers;
     hints: boolean;
@@ -12,7 +13,9 @@
     pieces?: ({ type: keyof typeof names; color: "w" | "b" } | null)[];
     capturing?: boolean;
   }>();
+
   const emit = defineEmits<{ move: [from: string, to: string] }>();
+
   const feedback = ref("");
   const selected = ref<number | null>(null);
 
@@ -20,10 +23,12 @@
   const names = { k: "King", q: "Queen", r: "Rook", b: "Bishop", p: "Pawn", n: "Knight" };
   const pieces = computed(() => props.pieces ?? []);
   const selectable = computed(() => new Set(props.moves.map((m) => m.from)));
+
   const targets = computed(
     () =>
       new Set(props.moves.filter((m) => selected.value !== null && m.from === coord(selected.value)).map((m) => m.to)),
   );
+
   watch(
     () => props.state,
     (s) => {
@@ -32,9 +37,11 @@
     },
     { immediate: true },
   );
+
   function select(i: number) {
     const s = props.state;
     if (!human.value) return;
+
     feedback.value = "";
     if (selected.value !== null && targets.value.has(coord(i))) {
       emit("move", coord(selected.value), coord(i));
@@ -50,20 +57,27 @@
           : "Choose a coral piece with an open diagonal.";
     } else feedback.value = "Finish the jump with the same piece.";
   }
+
   function label(i: number) {
     const s = props.state;
+
     if (s.id === "checkers") {
       const n = s.cells[i]!;
       return coord(i) + (n ? " " + (n > 0 ? "coral" : "black") + (Math.abs(n) === 2 ? " king" : " piece") : "");
     }
+
     const p = pieces.value[i];
+
     return coord(i) + (p ? " " + (p.color === "w" ? "white " : "black ") + names[p.type] : "");
   }
+
   const note = computed(() => {
     const s = props.state;
     if (feedback.value) return feedback.value;
+
     if (selected.value !== null) {
       const n = targets.value.size;
+
       const piece =
         s.id === "chess"
           ? names[pieces.value[selected.value]!.type]
@@ -72,18 +86,22 @@
             : Math.abs(s.cells[selected.value]!) === 2
               ? "King"
               : "Piece";
+
       return (
         piece + " on " + coord(selected.value) + " · " + n + (n === 1 ? " legal destination" : " legal destinations")
       );
     }
+
     if (s.id === "chess" && s.last.length)
       return (s.turn === 2 ? "White" : "Black") + " moved " + s.last.join(" → ") + " · " + s.moves.at(-1);
     if (s.id === "checkers" && s.last.length)
       return (s.turn === 2 ? "Coral" : "Black") + " moved " + s.last.map(coord).join(" → ");
+
     return s.id === "chess"
       ? "Checkmate the black king. Gold shows the last move."
       : "Move diagonally toward the top. Jumps are required.";
   });
+
   function last(i: number) {
     const s = props.state;
     return s.id === "checkers" ? s.last.includes(i) : s.last.some((square) => square === coord(i));
@@ -132,12 +150,14 @@
           :type="pieces[i]!.type"
         />
       </template>
+
       <small
         v-if="i % 8 === 0"
         class="rank"
         aria-hidden="true"
         :data-mark="8 - Math.floor(i / 8)"
       ></small>
+
       <small
         v-if="i >= 56"
         class="file"
@@ -146,6 +166,7 @@
       ></small>
     </button>
   </div>
+
   <p
     class="board-note"
     aria-live="polite"

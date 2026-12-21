@@ -12,6 +12,7 @@
       This will clear the current game<span v-if="opponent"> against {{ opponent }}</span
       >. Your stats will stay the same.
     </p>
+
     <div class="modal-actions">
       <button
         class="secondary"
