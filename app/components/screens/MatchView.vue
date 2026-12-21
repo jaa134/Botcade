@@ -194,6 +194,7 @@
             </button>
             <button
               class="secondary"
+              tabindex="0"
               @click="emit('confirmRestart')"
             >
               Restart

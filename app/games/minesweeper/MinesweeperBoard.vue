@@ -1,4 +1,5 @@
 <script setup lang="ts">
+  import { vBoardNavigation } from "~/directives/boardNavigation";
   import { Bomb, Flag, MousePointer2, X } from "@lucide/vue";
   import { mineCount, nearby, size, sweep, type Minesweeper } from "./rules";
 
@@ -77,6 +78,7 @@
       </div>
     </div>
     <div
+      v-board-navigation
       role="group"
       aria-label="Mine field"
       class="board mine-grid"

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+  import { vBoardNavigation } from "~/directives/boardNavigation";
   import { playReversi, reversiMoves, type Reversi } from "./rules";
   const props = defineProps<{ state: Reversi; hints: boolean }>();
   const emit = defineEmits<{ change: [state: Reversi] }>();
@@ -32,6 +33,7 @@
 </script>
 <template>
   <div
+    v-board-navigation
     class="board reversi"
     role="group"
     aria-label="Reversi board"

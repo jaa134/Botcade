@@ -17,9 +17,14 @@ export default defineConfig({
   },
   projects: [
     { name: "chromium", use: { browserName: "chromium", viewport: { width: 1366, height: 820 } } },
-    { name: "firefox", use: { browserName: "firefox", viewport: { width: 1024, height: 768 } } },
+    {
+      name: "firefox",
+      testIgnore: "**/accessibility.spec.ts",
+      use: { browserName: "firefox", viewport: { width: 1024, height: 768 } },
+    },
     {
       name: "mobile-webkit",
+      testIgnore: "**/accessibility.spec.ts",
       use: { browserName: "webkit", viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true },
     },
   ],

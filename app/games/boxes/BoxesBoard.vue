@@ -1,4 +1,5 @@
 <script setup lang="ts">
+  import { vBoardNavigation } from "~/directives/boardNavigation";
   import { Star, Heart } from "@lucide/vue";
   import { playBoxes, adjacent, sides, type Boxes } from "./rules";
   const props = defineProps<{ state: Boxes; hints: boolean }>();
@@ -35,6 +36,7 @@
 <template>
   <div class="paper">
     <div
+      v-board-navigation
       class="boxes"
       role="group"
       aria-label="Dots and Boxes board"

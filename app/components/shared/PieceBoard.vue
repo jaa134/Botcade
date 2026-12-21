@@ -1,4 +1,5 @@
 <script setup lang="ts">
+  import { vBoardNavigation } from "~/directives/boardNavigation";
   import { coord } from "~~/lib/games/coordinates";
   import { Crown } from "@lucide/vue";
 
@@ -91,6 +92,7 @@
 
 <template>
   <div
+    v-board-navigation
     class="board squared"
     role="group"
     :aria-label="state.id === 'chess' ? 'Chess board' : 'Checkers board'"
@@ -133,13 +135,15 @@
       <small
         v-if="i % 8 === 0"
         class="rank"
-        >{{ 8 - Math.floor(i / 8) }}</small
-      >
+        aria-hidden="true"
+        :data-mark="8 - Math.floor(i / 8)"
+      ></small>
       <small
         v-if="i >= 56"
         class="file"
-        >{{ "abcdefgh"[i % 8] }}</small
-      >
+        aria-hidden="true"
+        :data-mark="'abcdefgh'[i % 8]"
+      ></small>
     </button>
   </div>
   <p

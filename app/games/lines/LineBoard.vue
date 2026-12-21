@@ -1,4 +1,5 @@
 <script setup lang="ts">
+  import { vBoardNavigation } from "~/directives/boardNavigation";
   import { Circle, X } from "@lucide/vue";
   import { landing, playLine, type Lines } from "./rules";
 
@@ -46,6 +47,7 @@
 
 <template>
   <div
+    v-board-navigation
     class="board"
     role="group"
     :aria-label="state.id === 'tic' ? 'Tic-Tac-Toe board' : 'Four in a Row board'"
@@ -62,7 +64,6 @@
       "
       :disabled="!human || landing(state, i) === -1"
       :class="{ winner: state.line.includes(i), recent: state.last === i, preview: hover === i }"
-      :tabindex="state.id === 'four' && i >= 7 ? -1 : 0"
       @click="select(i)"
       @focus="hover = landing(state, i)"
       @blur="hover = -1"

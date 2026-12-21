@@ -1,4 +1,5 @@
 <script setup lang="ts">
+  import { vBoardNavigation } from "~/directives/boardNavigation";
   import { RotateCw, Shuffle, ScanLine, Crosshair, X, Waves } from "@lucide/vue";
   import {
     fire,
@@ -138,6 +139,7 @@
       >
         <h3>{{ f.target ? name + "’s waters" : "Your waters" }}</h3>
         <div
+          v-board-navigation
           class="sea"
           role="group"
           :aria-label="f.target ? 'Target grid' : 'Your grid'"
@@ -170,15 +172,21 @@
             <i
               v-if="p < 7"
               class="column"
-              >{{ "ABCDEFG"[p] }}</i
-            >
+              aria-hidden="true"
+              :data-mark="'ABCDEFG'[p]"
+            ></i>
             <i
               v-if="p % 7 === 0"
               class="row"
-              >{{ p / 7 + 1 }}</i
-            >
+              aria-hidden="true"
+              :data-mark="p / 7 + 1"
+            ></i>
             <X v-if="f.known.includes(p)" /><Waves v-else-if="f.w.shots.includes(p)" />
-            <span v-else-if="f.visible.includes(p)">{{ f.w.ships.findIndex((a) => a.includes(p)) + 2 }}</span>
+            <span
+              v-else-if="f.visible.includes(p)"
+              aria-hidden="true"
+              :data-mark="f.w.ships.findIndex((a) => a.includes(p)) + 2"
+            ></span>
           </button>
         </div>
         <p v-if="!state.placing">{{ sunk(f.w).length }} / 3 sunk</p>

@@ -10,8 +10,18 @@
     :class="{ back: card === undefined, red: card !== undefined && suit(card) % 2 === 1 }"
   >
     <template v-if="card !== undefined">
-      <b>{{ face(card) }}</b><i>{{ symbols[suit(card)] }}</i
-      ><b>{{ face(card) }}</b>
+      <b
+        aria-hidden="true"
+        :data-mark="face(card)"
+      ></b
+      ><i
+        aria-hidden="true"
+        :data-mark="symbols[suit(card)]"
+      ></i
+      ><b
+        aria-hidden="true"
+        :data-mark="face(card)"
+      ></b>
     </template>
     <span v-else>✦</span>
   </span>

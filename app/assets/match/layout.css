@@ -98,7 +98,7 @@
     0 0 0 6px var(--violet);
 }
 .versus b {
-  color: #858297;
+  color: var(--muted);
   font-size: 16px;
 }
 .versus .tally {

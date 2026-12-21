@@ -120,3 +120,8 @@ small .lucide {
 main.wrap {
   padding: 34px 0 68px;
 }
+
+/* Decorative marks have a spoken equivalent on the card or board cell. */
+[data-mark]::before {
+  content: attr(data-mark);
+}

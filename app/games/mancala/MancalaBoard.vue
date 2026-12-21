@@ -1,4 +1,5 @@
 <script setup lang="ts">
+  import { vBoardNavigation } from "~/directives/boardNavigation";
   import { ArrowLeft, ArrowRight } from "@lucide/vue";
   import { playMancala, sowingPath, type Mancala } from "./rules";
 
@@ -98,6 +99,7 @@
   <div class="kalah">
     <div class="direction away">{{ name }}’s store <ArrowLeft />{{ name }}’s row</div>
     <div
+      v-board-navigation
       class="mancala"
       role="group"
       aria-label="Mancala board"

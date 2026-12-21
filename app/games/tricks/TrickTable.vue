@@ -122,8 +122,8 @@
         </button>
       </div>
       <TrickBids
-        :state="state"
         v-model:alone="alone"
+        :state="state"
         @change="emit('change', $event)"
       />
       <div class="hand-title">
