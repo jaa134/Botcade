@@ -1,8 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { startReversi, reversiMoves, playReversi } from "../../lib/games/reversi";
-import { startBoxes, boxMoves, playBoxes, sides } from "../../lib/games/boxes";
-import { startMancala, mancalaMoves, playMancala, sowingPath } from "../../lib/games/mancala";
+import { startReversi, reversiMoves, playReversi } from "../../app/games/reversi/rules";
+import { startBoxes, boxMoves, playBoxes, sides } from "../../app/games/boxes/rules";
+import { startMancala, mancalaMoves, playMancala, sowingPath } from "../../app/games/mancala/rules";
 import { botStep } from "../../lib/games/bots";
 import { bots, type Player } from "../../lib/games/types";
 import { start, type Match } from "../../lib/games";
@@ -115,7 +115,7 @@ function successors(s: Match) {
 for (const id of ["reversi", "mancala", "boxes"] as const) {
   test(id + " plays complete legal games with all six bots", async () => {
     for (const b of bots) {
-      let s: Match = start(id);
+      let s: Match = await start(id);
       let n = 0;
       while (!s.result) {
         const legal: Match[] = successors(s);

@@ -1,5 +1,5 @@
 import { Minimax, Node } from "minimaxer";
-import type { Player, Result } from "./types";
+import { pick, type Player, type Result } from "./types";
 
 type Position = { turn: Player; result: Result };
 export type Strategy<S extends Position> = {
@@ -34,4 +34,11 @@ export function search<S extends Position>(s: S, skill: number, strategy: Strate
     return strategy.evaluate(state, s.turn, skill);
   };
   return tree.evaluate().move;
+}
+
+export function choose<S extends Position>(s: S, skill: number, strategy: Strategy<S>): S {
+  const legal = strategy.moves(s);
+  const random = Math.random() < [0.88, 0.4, 0.14, 0.07, 0, 0][skill]!;
+  const move = random || legal.length === 1 ? pick(legal) : search(s, skill, strategy);
+  return strategy.play(s, move);
 }

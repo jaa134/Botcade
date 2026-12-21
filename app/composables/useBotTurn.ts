@@ -25,7 +25,7 @@ function thinkingTime(state: Match) {
 }
 
 export function useBotTurn(
-  match: Ref<Match>,
+  match: Ref<Match | undefined>,
   skill: Ref<number>,
   paused: () => boolean,
   commit: (state: Match) => void,
@@ -35,7 +35,7 @@ export function useBotTurn(
 
   watch([match, skill, paused, retries], ([state, opponent, stopped], _, cleanup) => {
     failed.value = false;
-    if (stopped || state.turn !== 2 || state.result) return;
+    if (stopped || !state || state.turn !== 2 || state.result) return;
 
     let worker: Worker | undefined;
     let timer: number | undefined;

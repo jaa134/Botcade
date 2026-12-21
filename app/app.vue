@@ -1,11 +1,17 @@
 <script setup lang="ts">
-  import { games, isSolo, competitiveGames } from "~~/lib/catalog";
+  import type { Component } from "vue";
+  import { gameById, games, isSolo, competitiveGames } from "~~/lib/catalog";
   import { bots, pick, type GameId } from "~~/lib/games/types";
   import type { Match } from "~~/lib/games";
   import { pairing, savedBot, soloSeat, toggleFavorite } from "~~/lib/profile";
 
   type Screen = "games" | "bots" | "stats" | "match";
   type Panel = "chooseBot" | "chooseGame" | "rules" | "restart" | "settings" | "profile" | null;
+  const views = import.meta.glob<{ default: Component }>("./games/*/*.vue");
+  const board = shallowRef<Component>();
+  const loading = ref(false);
+  const loadError = ref(false);
+  let navigation = 0;
   const route = useRoute();
   const router = useRouter();
   const panel = ref<Panel>(null);
@@ -30,7 +36,11 @@
     () => {
       const s = match.value;
       return (
-        screen.value !== "match" || !!panel.value || (profile.pauseAfterTrick && "phase" in s && s.phase === "collect")
+        !s ||
+        loading.value ||
+        screen.value !== "match" ||
+        !!panel.value ||
+        (profile.pauseAfterTrick && "phase" in s && s.phase === "collect")
       );
     },
     move,
@@ -38,6 +48,7 @@
   const bot = computed(() => bots[skill.value]);
 
   function move(state: Match) {
+    if (!match.value || loading.value) return;
     const player = match.value.turn;
     if (commit(state)) playMove(player, state.result);
   }
@@ -79,14 +90,33 @@
     else void router.push({ path: route.path, query: route.query, hash });
   }
 
-  function showRoute() {
+  async function showRoute() {
+    const request = ++navigation;
+    loadError.value = false;
+    loading.value = false;
     const hash = route.hash.slice(1);
     const parts = /^([a-z]+)(?:-(\d+))?$/.exec(hash);
     const game = games.find((g) => g.id === parts?.[1]);
     const opponent = game && isSolo(game.id) ? soloSeat : Number(parts?.[2]);
     if (game && (opponent === soloSeat || bots[opponent])) {
-      openMatch(game.id, opponent);
-      changeScreen("match");
+      const entry = gameById(game.id);
+      loading.value = true;
+      try {
+        const view = views["./games/" + entry.view + ".vue"];
+        if (!view) throw new Error("Unknown board " + entry.view);
+        const [rules, component] = await Promise.all([entry.load(), view()]);
+        // A back navigation or a second choice cancels the pending open.
+        if (request !== navigation) return;
+        board.value = component.default;
+        openMatch(game.id, opponent, rules);
+        changeScreen("match");
+      } catch {
+        if (request !== navigation) return;
+        changeScreen("games");
+        loadError.value = true;
+      } finally {
+        if (request === navigation) loading.value = false;
+      }
     } else changeScreen(hash === "bots" || hash === "stats" ? hash : "games");
   }
   onMounted(showRoute);
@@ -113,6 +143,18 @@
     >
       Browser storage is unavailable. Progress will last for this visit only.
     </p>
+    <p
+      v-if="loadError"
+      role="alert"
+    >
+      This game couldn’t load.
+      <button
+        class="secondary"
+        @click="showRoute"
+      >
+        Try again
+      </button>
+    </p>
     <GameLibrary
       v-if="screen === 'games'"
       v-model:filter="filter"
@@ -123,19 +165,20 @@
       @quick="quick"
       @favorite="toggleFavorite(profile, $event)"
     />
-    <BotRoster
+    <LazyBotRoster
       v-else-if="screen === 'bots'"
       @choose-bot="selectBot"
     />
-    <PlayerStats
+    <LazyPlayerStats
       v-else-if="screen === 'stats'"
       v-model:opponent="statsBot"
       :history="profile.history"
       @choose-game="selectGame"
       @launch="launch"
     />
-    <MatchView
-      v-else
+    <LazyMatchView
+      v-else-if="board && match"
+      :board="board"
       :match="match"
       :profile="profile"
       :skill="skill"
@@ -145,21 +188,21 @@
       @rules="panel = 'rules'"
       @retry="retry"
       @restart="restartMatch"
-      @change-bot="selectGame(match.id)"
+      @change-bot="match && selectGame(match.id)"
       @undo="undo"
       @confirm-restart="panel = 'restart'"
       @audio-ready="audioReady"
       @change="move"
     />
   </main>
-  <BotPicker
+  <LazyBotPicker
     v-if="panel === 'chooseBot'"
     :game="pendingGame"
     :profile="profile"
     @close="panel = null"
     @launch="launch"
   />
-  <GamePicker
+  <LazyGamePicker
     v-else-if="panel === 'chooseGame'"
     :skill="pendingBot"
     :profile="profile"
@@ -173,8 +216,8 @@
     @close="panel = null"
     @save="saveProfile"
   />
-  <RulesDialog
-    v-else-if="panel === 'rules'"
+  <LazyRulesDialog
+    v-else-if="panel === 'rules' && match"
     :match="match"
     :skill="skill"
     @close="panel = null"

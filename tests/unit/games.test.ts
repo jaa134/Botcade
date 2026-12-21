@@ -2,10 +2,10 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { Chess } from "chess.js";
 import { botStep } from "../../lib/games/bots";
-import { playLine, startLines, landing, choices, type Lines } from "../../lib/games/lines";
-import { playChess, startChess } from "../../lib/games/chess";
-import { playCheckers, startCheckers, movesFor } from "../../lib/games/checkers";
-import { startDice, bank, roll, points, total } from "../../lib/games/dice";
+import { playLine, startLines, landing, choices, type Lines } from "../../app/games/lines/rules";
+import { playChess, startChess } from "../../app/games/chess/rules";
+import { playCheckers, startCheckers, movesFor } from "../../app/games/checkers/rules";
+import { startDice, bank, roll, points, total } from "../../app/games/dice/rules";
 
 test("Tic-Tac-Toe wins, draws and occupied squares", () => {
   const start = startLines("tic");

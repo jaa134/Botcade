@@ -1,3 +1,4 @@
+import { registry } from "./games";
 export const games = [
   {
     id: "checkers",
@@ -356,6 +357,6 @@ export const games = [
 ] as const;
 
 export type GameId = (typeof games)[number]["id"];
-export const isSolo = (id: GameId) => id === "freecell" || id === "solitaire" || id === "minesweeper";
+export const isSolo = (id: GameId) => registry[id].bot === null;
 export const competitiveGames = games.filter((g) => !isSolo(g.id));
-export const gameById = (id: GameId) => games.find((g) => g.id === id)!;
+export const gameById = (id: GameId) => ({ ...games.find((g) => g.id === id)!, ...registry[id] });

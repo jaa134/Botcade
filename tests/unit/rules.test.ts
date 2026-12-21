@@ -1,12 +1,12 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { Chess } from "chess.js";
-import { playChess, startChess } from "../../lib/games/chess";
-import { startCheckers, playCheckers } from "../../lib/games/checkers";
-import { bank, startDice } from "../../lib/games/dice";
-import { drawTiles, startDominoes } from "../../lib/games/dominoes";
-import { drawEight, playEight, startEights } from "../../lib/games/eights";
-import { fire, fleetReady, startFleet } from "../../lib/games/fleet";
+import { playChess, startChess } from "../../app/games/chess/rules";
+import { startCheckers, playCheckers } from "../../app/games/checkers/rules";
+import { bank, startDice } from "../../app/games/dice/rules";
+import { drawTiles, startDominoes } from "../../app/games/dominoes/rules";
+import { drawEight, playEight, startEights } from "../../app/games/eights/rules";
+import { fire, fleetReady, startFleet } from "../../app/games/fleet/rules";
 import {
   bid,
   collectTrick,
@@ -16,7 +16,7 @@ import {
   playTrick,
   startTricks,
   tally,
-} from "../../lib/games/tricks";
+} from "../../app/games/tricks/rules";
 import { suit } from "../../lib/games/cards";
 
 test("Chess allows all four promotion choices after reloading move history", () => {

@@ -11,7 +11,7 @@ import {
   winningPlay,
   type Tricks,
   type Play,
-} from "./games/tricks";
+} from "../app/games/tricks/rules";
 
 export function trickProgress(s: Tricks) {
   const size = s.id === "hearts" ? 13 : s.id === "ohhell" ? handSizes[s.deal]! : 5;

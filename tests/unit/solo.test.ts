@@ -1,9 +1,17 @@
+import { registry } from "../../lib/games";
 import assert from "node:assert/strict";
 import test from "node:test";
 import { useMatch } from "../../app/composables/useMatch";
 import { newProfile, readProfile, soloSeat, summarize } from "../../lib/profile";
-import { startMinesweeper, neighbors, nearby, sweep } from "../../lib/games/minesweeper";
-import { startPatience, turnStock, moveCards, canPlace, finishPatience, type Source } from "../../lib/games/patience";
+import { startMinesweeper, neighbors, nearby, sweep } from "../../app/games/minesweeper/rules";
+import {
+  startPatience,
+  turnStock,
+  moveCards,
+  canPlace,
+  finishPatience,
+  type Source,
+} from "../../app/games/patience/rules";
 
 test("all first reveals clear a safe opening and keep flags covered", () => {
   for (let i = 0; i < 81; i++) {
@@ -32,10 +40,10 @@ test("chording needs the right number of flags and an incorrect flag can expose 
   assert.ok(c.open[9] && c.open[10]);
   assert.notEqual(c.result, 2);
 });
-test("solo saves and wins belong to the player and survive a profile round trip", () => {
+test("solo saves and wins belong to the player and survive a profile round trip", async () => {
   const profile = newProfile();
   const session = useMatch(profile);
-  session.open("minesweeper", soloSeat);
+  session.open("minesweeper", soloSeat, await registry.minesweeper.load());
   let field = sweep(startMinesweeper(), 0);
   session.commit(field);
   assert.equal(readProfile(JSON.stringify(profile)).saves.minesweeper?.bot, soloSeat);

@@ -1,5 +1,5 @@
 import { computed, ref, shallowRef, toRaw } from "vue";
-import { start, type Match } from "../../lib/games";
+import type { GameRules, Match } from "../../lib/games";
 import { gameById, isSolo } from "../../lib/catalog";
 import type { GameId } from "../../lib/games/types";
 import { pairing, removeSave, soloSeat, type Profile } from "../../lib/profile";
@@ -7,37 +7,43 @@ import { pairing, removeSave, soloSeat, type Profile } from "../../lib/profile";
 const undoLimit = 30;
 
 export function useMatch(profile: Profile) {
-  const match = shallowRef<Match>(start("checkers"));
+  const match = shallowRef<Match>();
+  let activeRules: GameRules | undefined;
   const skill = ref(2);
   const previous = shallowRef<Match[]>([]);
-  const key = computed(() => pairing(match.value.id, skill.value));
-  const undoAvailable = computed(() => previous.value.length > 0 && !match.value.result);
+  const key = computed(() => (match.value ? pairing(match.value.id, skill.value) : ""));
+  const undoAvailable = computed(() => previous.value.length > 0 && !match.value?.result);
 
   function save() {
-    profile.saves[key.value] = { state: match.value, bot: skill.value };
+    if (match.value) profile.saves[key.value] = { state: match.value, bot: skill.value };
   }
 
   function clearSave() {
     removeSave(profile, key.value);
   }
 
-  function open(id: GameId, opponent: number) {
+  function open(id: GameId, opponent: number, rules: GameRules) {
+    activeRules = rules;
     skill.value = isSolo(id) ? soloSeat : opponent;
     previous.value = [];
-    const saved = profile.saves[pairing(id, skill.value)];
+    const pair = pairing(id, skill.value);
+    const saved = profile.saves[pair];
+    if (saved && !rules.canResume(saved.state)) removeSave(profile, pair);
+    const resume = profile.saves[pair];
     // The worker needs a plain structured-cloneable state, including after a reload.
-    match.value = saved ? structuredClone(toRaw(saved.state)) : start(id);
-    if (!saved && gameById(id).saveOpening) save();
+    match.value = resume ? structuredClone(toRaw(resume.state)) : rules.start();
+    if (!resume && gameById(id).saveOpening) save();
   }
 
   function restart() {
+    if (!match.value || !activeRules) return;
     clearSave();
-    open(match.value.id, skill.value);
+    open(match.value.id, skill.value, activeRules);
   }
 
   function commit(state: Match) {
     const old = match.value;
-    if (old.result || state === old || state.id !== old.id) return false;
+    if (!old || old.result || state === old || state.id !== old.id) return false;
     // A forced sequence of jumps is one decision for Undo.
     const continuingJump = old.id === "checkers" && old.forced !== null;
     if (old.turn === 1 && gameById(old.id).canUndo && !continuingJump) {

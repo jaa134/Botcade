@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { competitiveGames } from "../../lib/catalog";
 import { newProfile, readProfile, savedBot, summarize, toggleFavorite, type RecordEntry } from "../../lib/profile";
-import { startLines } from "../../lib/games/lines";
+import { startLines } from "../../app/games/lines/rules";
 
 test("two players never share default saves, favorites or history", () => {
   const first = newProfile();

@@ -2,9 +2,9 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { games } from "../../lib/catalog";
 import { cardText, suit } from "../../lib/games/cards";
-import { playLine, startLines } from "../../lib/games/lines";
-import { startPresident } from "../../lib/games/president";
-import { startPatience, runCapacity } from "../../lib/games/patience";
+import { playLine, startLines } from "../../app/games/lines/rules";
+import { startPresident } from "../../app/games/president/rules";
+import { startPatience, runCapacity } from "../../app/games/patience/rules";
 import {
   startTricks,
   bid,
@@ -19,7 +19,7 @@ import {
   legalPredictions,
   predictTricks,
   type Tricks,
-} from "../../lib/games/tricks";
+} from "../../app/games/tricks/rules";
 import { matchInfo } from "../../lib/matchInfo";
 import { roundReason, trickProgress, trickPrompt, trickReport, trumpGuide } from "../../lib/trickInfo";
 

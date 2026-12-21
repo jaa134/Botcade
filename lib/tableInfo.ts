@@ -1,12 +1,12 @@
 import { trickPrompt } from "./trickInfo";
 import type { Match } from "./games";
-import { seatName } from "./games/tricks";
+import { seatName } from "../app/games/tricks/rules";
 import { face, rank, suits } from "./games/cards";
-import { eightsMoves } from "./games/eights";
-import { position } from "./games/fleet";
-import { dominoMoves } from "./games/dominoes";
-import { presidentMoves } from "./games/president";
-import { signs } from "./games/rps";
+import { eightsMoves } from "../app/games/eights/rules";
+import { position } from "../app/games/fleet/rules";
+import { dominoMoves } from "../app/games/dominoes/rules";
+import { presidentMoves } from "../app/games/president/rules";
+import { signs } from "../app/games/rps/rules";
 import { bots } from "./games/types";
 
 export function tableInfo(s: Match, skill: number): [string, string] | null {

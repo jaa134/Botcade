@@ -1,9 +1,9 @@
 import { button, expect, library, openMatch, restoreProfile, test } from "./fixtures";
 import { newProfile, soloSeat } from "../../lib/profile";
-import { bid, startTricks, playTrick, predictTricks, trickMoves } from "../../lib/games/tricks";
+import { bid, startTricks, playTrick, predictTricks, trickMoves } from "../../app/games/tricks/rules";
 import { cardText } from "../../lib/games/cards";
-import { startEights } from "../../lib/games/eights";
-import { startPatience } from "../../lib/games/patience";
+import { startEights } from "../../app/games/eights/rules";
+import { startPatience } from "../../app/games/patience/rules";
 
 test("Euchre keeps the dealer and partner visible from bidding through a paused trick and reload", async ({ page }) => {
   await library(page);

@@ -1,8 +1,8 @@
 import { button, expect, library, openMatch, restoreProfile, test } from "./fixtures";
 import { newProfile, soloSeat } from "../../lib/profile";
-import { startBlackjack } from "../../lib/games/blackjack";
-import { startPresident } from "../../lib/games/president";
-import { startPatience } from "../../lib/games/patience";
+import { startBlackjack } from "../../app/games/blackjack/rules";
+import { startPresident } from "../../app/games/president/rules";
+import { startPatience } from "../../app/games/patience/rules";
 
 test("Gin Rummy commits to a draw, prevents returning it and gets a reply", async ({ page }) => {
   await openMatch(page, "Gin Rummy");

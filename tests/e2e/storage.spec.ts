@@ -1,7 +1,7 @@
 import { button, expect, library, test } from "./fixtures";
 import { fieldKey, saveKey } from "../../lib/storage/profileStore";
 import { legacyStorageKey, newProfile } from "../../lib/profile";
-import { startLines } from "../../lib/games/lines";
+import { startLines } from "../../app/games/lines/rules";
 
 test("a favorite in a second tab preserves a new FreeCell deal and updates the first tab", async ({
   page,

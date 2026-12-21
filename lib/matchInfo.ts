@@ -1,7 +1,7 @@
 import type { Match } from "./games";
 import { bots } from "./games/types";
-import { combos, total } from "./games/dice";
-import { movesFor } from "./games/checkers";
+import { combos, total } from "../app/games/dice/rules";
+import { movesFor } from "../app/games/checkers/rules";
 import { tableInfo } from "./tableInfo";
 
 function scoreboard(s: Match) {

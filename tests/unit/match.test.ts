@@ -4,17 +4,17 @@ import { reactive } from "vue";
 import { useMatch } from "../../app/composables/useMatch";
 import { games } from "../../lib/catalog";
 import { newProfile, readProfile } from "../../lib/profile";
-import { start } from "../../lib/games";
-import { playLine, startLines } from "../../lib/games/lines";
-import { movesFor, playCheckers, startCheckers } from "../../lib/games/checkers";
-import { playBoxes, startBoxes } from "../../lib/games/boxes";
-import { startMancala, playMancala } from "../../lib/games/mancala";
+import { registry, start } from "../../lib/games";
+import { playLine, startLines } from "../../app/games/lines/rules";
+import { movesFor, playCheckers, startCheckers } from "../../app/games/checkers/rules";
+import { playBoxes, startBoxes } from "../../app/games/boxes/rules";
+import { startMancala, playMancala } from "../../app/games/mancala/rules";
 import { matchInfo } from "../../lib/matchInfo";
 
-test("every catalog entry starts the right game with a status and an instruction", () => {
+test("every catalog entry starts the right game with a status and an instruction", async () => {
   assert.equal(new Set(games.map((g) => g.id)).size, games.length);
   for (const game of games) {
-    const state = start(game.id);
+    const state = await start(game.id);
     assert.equal(state.id, game.id);
     const info = matchInfo(state, 0);
     assert.ok(info.status && info.message, game.id);
@@ -22,10 +22,10 @@ test("every catalog entry starts the right game with a status and an instruction
   }
 });
 
-test("random starting layouts are saved before any move and survive a JSON round trip", () => {
+test("random starting layouts are saved before any move and survive a JSON round trip", async () => {
   const profile = newProfile();
   const session = useMatch(profile);
-  for (const game of games) session.open(game.id, 2);
+  for (const game of games) session.open(game.id, 2, await registry[game.id].load());
   const restored = reactive(readProfile(JSON.stringify(profile)));
   const loaded = useMatch(restored);
   assert.deepEqual(Object.keys(restored.saves).sort(), [
@@ -42,7 +42,7 @@ test("random starting layouts are saved before any move and survive a JSON round
     "solitaire",
   ]);
   for (const [key, save] of Object.entries(profile.saves)) {
-    loaded.open(save.state.id, 2);
+    loaded.open(save.state.id, 2, await registry[save.state.id].load());
     assert.equal(loaded.key.value, key);
     assert.notEqual(loaded.match.value, restored.saves[key]?.state);
     assert.deepEqual(structuredClone(loaded.match.value), save.state);
@@ -50,17 +50,17 @@ test("random starting layouts are saved before any move and survive a JSON round
   }
 });
 
-test("an illegal, duplicate or unrelated move cannot create a save or an undo", () => {
+test("an illegal, duplicate or unrelated move cannot create a save or an undo", async () => {
   const profile = newProfile();
   const game = useMatch(profile);
-  game.open("tic", 0);
-  assert.equal(game.commit(game.match.value), false);
+  game.open("tic", 0, await registry["tic"].load());
+  assert.equal(game.commit(game.match.value!), false);
   assert.equal(game.commit(startLines("four")), false);
   assert.equal(game.undoAvailable.value, false);
   assert.deepEqual(profile.saves, {});
 });
 
-test("undo rewinds a whole forced jump chain to the human decision", () => {
+test("undo rewinds a whole forced jump chain to the human decision", async () => {
   const state = startCheckers();
   state.cells.fill(0);
   state.cells[40] = 1;
@@ -68,7 +68,7 @@ test("undo rewinds a whole forced jump chain to the human decision", () => {
   const profile = newProfile();
   profile.saves["checkers-2"] = { state, bot: 2 };
   const game = useMatch(profile);
-  game.open("checkers", 2);
+  game.open("checkers", 2, await registry["checkers"].load());
   const halfway = playCheckers(state, movesFor(state)[0]!);
   const end = playCheckers(halfway, movesFor(halfway)[0]!);
   assert.equal(matchInfo(halfway, 2).status, "Jump again");
@@ -80,9 +80,9 @@ test("undo rewinds a whole forced jump chain to the human decision", () => {
   assert.equal(game.undoAvailable.value, false);
 });
 
-test("Mancala bonus turns are separate decisions and the marker counts the store", () => {
+test("Mancala bonus turns are separate decisions and the marker counts the store", async () => {
   const game = useMatch(newProfile());
-  game.open("mancala", 1);
+  game.open("mancala", 1, await registry["mancala"].load());
   const bonus = playMancala(startMancala(), 2);
   const info = matchInfo(bonus, 1);
   assert.equal(info.status, "Bonus turn");
@@ -105,13 +105,13 @@ test("closing both adjacent boxes credits the same player and prompts an extra m
   assert.equal(info.message, "You claimed two boxes!");
 });
 
-test("finishing, duplicate callbacks and restart record only one result and protect the other save", () => {
+test("finishing, duplicate callbacks and restart record only one result and protect the other save", async () => {
   const profile = newProfile();
   const session = useMatch(profile);
-  session.open("tic", 0);
+  session.open("tic", 0, await registry["tic"].load());
   const pip = playLine(startLines("tic"), 1);
   session.commit(pip);
-  session.open("tic", 1);
+  session.open("tic", 1, await registry["tic"].load());
   let state = startLines("tic");
   for (const index of [0, 1, 4, 3, 8]) {
     state = playLine(state, index);
@@ -119,13 +119,13 @@ test("finishing, duplicate callbacks and restart record only one result and prot
   }
   assert.equal(session.commit({ ...state }), false);
   session.undo();
-  assert.equal(session.match.value.result, 1);
+  assert.equal(session.match.value?.result, 1);
   assert.deepEqual(profile.history, [{ id: "tic", bot: 1, result: 1 }]);
   assert.equal(profile.saves["tic-1"], undefined);
   session.restart();
   assert.deepEqual(session.match.value, startLines("tic"));
   assert.equal(profile.history.length, 1);
-  session.open("tic", 0);
+  session.open("tic", 0, await registry["tic"].load());
   assert.deepEqual(session.match.value, pip);
   assert.equal(session.undoAvailable.value, false);
 });

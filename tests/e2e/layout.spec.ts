@@ -1,7 +1,7 @@
 import type { Page } from "@playwright/test";
 import { button, expect, library, openMatch, restoreProfile, setName, test } from "./fixtures";
 import { newProfile } from "../../lib/profile";
-import { startRps, throwSign, resolveThrow } from "../../lib/games/rps";
+import { startRps, throwSign, resolveThrow } from "../../app/games/rps/rules";
 import { games, isSolo } from "../../lib/catalog";
 
 async function checkLayout(page: Page, context: string) {

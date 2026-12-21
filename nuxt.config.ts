@@ -2,7 +2,11 @@ export default defineNuxtConfig({
   compatibilityDate: "2025-09-01",
   experimental: { payloadExtraction: false },
   devtools: { enabled: false },
-  components: [{ path: "~/components", pathPrefix: false }],
+  vite: { worker: { format: "es" } },
+  components: [
+    { path: "~/components", pathPrefix: false },
+    { path: "~/games", pathPrefix: false, extensions: ["vue"] },
+  ],
   css: ["@fontsource-variable/outfit", "@fontsource-variable/dm-sans", "~/assets/main.css"],
   app: {
     head: {

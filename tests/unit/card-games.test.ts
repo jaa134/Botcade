@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { botStep } from "../../lib/games/bots";
 import { bots } from "../../lib/games/types";
-import { ginLayout, ginDraw, ginDiscard, startGin, nextGin, type Gin } from "../../lib/games/gin";
+import { ginLayout, ginDraw, ginDiscard, startGin, nextGin, type Gin } from "../../app/games/gin/rules";
 import { exclude } from "../../lib/games/cards";
 import {
   startBlackjack,
@@ -13,14 +13,14 @@ import {
   payout,
   handTotal,
   type Blackjack,
-} from "../../lib/games/blackjack";
+} from "../../app/games/blackjack/rules";
 import {
   startPresident,
   presidentMoves,
   presidentPlay,
   nextPresident,
   type President,
-} from "../../lib/games/president";
+} from "../../app/games/president/rules";
 import {
   startTricks,
   trickMoves,
@@ -32,7 +32,7 @@ import {
   nextDeal,
   handSizes,
   type Tricks,
-} from "../../lib/games/tricks";
+} from "../../app/games/tricks/rules";
 
 test("gin melds use aces low, resolve overlapping sets and allow chained layoffs", () => {
   assert.equal(ginLayout([12, 0, 1]).deadwood, 0);

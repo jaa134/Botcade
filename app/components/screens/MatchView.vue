@@ -1,4 +1,5 @@
 <script setup lang="ts">
+  import type { Component } from "vue";
   import { ArrowLeft, CircleHelp, RotateCcw } from "@lucide/vue";
   import { gameById, isSolo } from "~~/lib/catalog";
   import { bots } from "~~/lib/games/types";
@@ -8,6 +9,7 @@
 
   const props = defineProps<{
     match: Match;
+    board: Component;
     profile: Profile;
     skill: number;
     botError: boolean;
@@ -50,6 +52,17 @@
   const solo = computed(() => isSolo(game.value));
   const current = computed(() => gameById(game.value));
   const info = computed(() => matchInfo(props.match, props.skill));
+  const inputs = computed(() => {
+    const options = {
+      name: bot.value?.name,
+      skill: props.skill,
+      hints: props.profile.hints,
+      pauseAfterTrick: props.profile.pauseAfterTrick,
+      reviewing: reviewing.value,
+      pending: pendingEight.value,
+    };
+    return Object.fromEntries(current.value.inputs.map((k) => [k, options[k]]));
+  });
 </script>
 <template>
   <section class="match-page">
@@ -192,110 +205,14 @@
         class="play-area"
         @pointerdown="emit('audioReady')"
       >
-        <MinesweeperBoard
-          v-if="match.id === 'minesweeper'"
+        <component
+          :is="board"
+          :key="game"
           :state="match"
+          v-bind="inputs"
           @change="emit('change', $event)"
-        />
-        <PatienceTable
-          v-else-if="match.id === 'freecell' || match.id === 'solitaire'"
-          :key="match.id"
-          :state="match"
-          :hints="profile.hints"
-          @change="emit('change', $event)"
-        />
-        <GinTable
-          v-else-if="match.id === 'gin'"
-          :state="match"
-          :name="bot.name"
-          @change="emit('change', $event)"
-        />
-        <BlackjackTable
-          v-else-if="match.id === 'blackjack'"
-          :state="match"
-          :name="bot.name"
-          @change="emit('change', $event)"
-        />
-        <PresidentTable
-          v-else-if="match.id === 'president'"
-          :state="match"
-          :skill="skill"
-          :hints="profile.hints"
-          @change="emit('change', $event)"
-        />
-        <DiceTable
-          v-else-if="match.id === 'dice'"
-          :state="match"
-          :name="bot.name"
-          @change="emit('change', $event)"
-        />
-        <ReversiBoard
-          v-else-if="match.id === 'reversi'"
-          :state="match"
-          :hints="profile.hints"
-          @change="emit('change', $event)"
-        />
-        <MancalaBoard
-          v-else-if="match.id === 'mancala'"
-          :state="match"
-          :name="bot.name"
-          :hints="profile.hints"
-          @change="emit('change', $event)"
-        />
-        <BoxesBoard
-          v-else-if="match.id === 'boxes'"
-          :hints="profile.hints"
-          :state="match"
-          @change="emit('change', $event)"
-        />
-        <TrickTable
-          v-else-if="match.id === 'hearts' || match.id === 'euchre' || match.id === 'ohhell'"
-          :key="match.id"
-          v-model:reviewing="reviewing"
-          :pause-after-trick="profile.pauseAfterTrick"
-          :state="match"
-          :skill="skill"
-          :hints="profile.hints"
-          @change="emit('change', $event)"
-        />
-        <EightsTable
-          v-else-if="match.id === 'eights'"
-          v-model:pending="pendingEight"
-          :state="match"
-          :name="bot.name"
-          :hints="profile.hints"
-          @change="emit('change', $event)"
-        />
-        <DominoTable
-          v-else-if="match.id === 'dominoes'"
-          :state="match"
-          :name="bot.name"
-          :hints="profile.hints"
-          @change="emit('change', $event)"
-        />
-        <FleetBoard
-          v-else-if="match.id === 'fleet'"
-          :state="match"
-          :name="bot.name"
-          @change="emit('change', $event)"
-        />
-        <SignTable
-          v-else-if="match.id === 'rps'"
-          :state="match"
-          :name="bot.name"
-          @change="emit('change', $event)"
-        />
-        <LineBoard
-          v-else-if="match.id === 'four' || match.id === 'tic'"
-          :name="bot.name"
-          :state="match"
-          @change="emit('change', $event)"
-        />
-        <PieceBoard
-          v-else-if="match.id === 'chess' || match.id === 'checkers'"
-          :state="match"
-          :hints="profile.hints"
-          @change="emit('change', $event)"
+          @update:reviewing="reviewing = $event"
+          @update:pending="pendingEight = $event"
         />
       </div>
     </div>

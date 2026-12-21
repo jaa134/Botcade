@@ -1,6 +1,6 @@
 <script setup lang="ts">
   import { Play, Check } from "@lucide/vue";
-  import { tableBots } from "~~/lib/games/tricks";
+  import { tableBots } from "~/games/tricks/rules";
   import { bots, type GameId } from "~~/lib/games/types";
   import { gameById } from "~~/lib/catalog";
   import { pairing, savedBot, type Profile } from "~~/lib/profile";

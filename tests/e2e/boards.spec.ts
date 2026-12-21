@@ -1,4 +1,4 @@
-import { playChess, startChess } from "../../lib/games/chess";
+import { playChess, startChess } from "../../app/games/chess/rules";
 import { newProfile } from "../../lib/profile";
 import { button, expect, openMatch, restoreProfile, test } from "./fixtures";
 

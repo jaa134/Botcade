@@ -3,10 +3,10 @@ import assert from "node:assert/strict";
 import { bots } from "../../lib/games/types";
 import { botStep } from "../../lib/games/bots";
 import { suit } from "../../lib/games/cards";
-import { playEight, drawEight, eightsMoves, startEights, type Eights } from "../../lib/games/eights";
-import { placeTile, drawTiles, dominoMoves, startDominoes, type Dominoes } from "../../lib/games/dominoes";
-import { startRps, throwSign, resolveThrow, predict } from "../../lib/games/rps";
-import { startFleet, fleetReady, fire, layout, setShip, sunk, ocean, type Fleet } from "../../lib/games/fleet";
+import { playEight, drawEight, eightsMoves, startEights, type Eights } from "../../app/games/eights/rules";
+import { placeTile, drawTiles, dominoMoves, startDominoes, type Dominoes } from "../../app/games/dominoes/rules";
+import { startRps, throwSign, resolveThrow, predict } from "../../app/games/rps/rules";
+import { startFleet, fleetReady, fire, layout, setShip, sunk, ocean, type Fleet } from "../../app/games/fleet/rules";
 import {
   startTricks,
   bid,
@@ -20,7 +20,7 @@ import {
   trickMoves,
   winningPlay,
   type Tricks,
-} from "../../lib/games/tricks";
+} from "../../app/games/tricks/rules";
 
 test("Fleet Hunt rejects overlaps, edge wraps and duplicate shots, sonar costs a turn", () => {
   const s = startFleet();
