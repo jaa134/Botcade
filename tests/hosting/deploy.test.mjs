@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { execFileSync, spawnSync } from "node:child_process";
-import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import test from "node:test";
@@ -15,6 +15,7 @@ function write(path, body) {
 function checkout(t) {
   const dir = mkdtempSync(join(tmpdir(), "botcade-release-"));
   t.after(() => rmSync(dir, { recursive: true, force: true }));
+
   const remote = join(dir, "remote.git");
   const cwd = join(dir, "source");
   const release = join(cwd, ".output/public");
@@ -36,6 +37,7 @@ function checkout(t) {
   git("init", "-q", "--bare", "-b", "main", remote);
   git("init", "-q", "-b", "main");
   git("remote", "add", "origin", "file://" + remote);
+
   cpSync("hosting", join(cwd, "hosting"), { recursive: true });
   write(join(cwd, ".gitignore"), ".output/\n");
   write(join(cwd, "package.json"), "{}");
@@ -73,6 +75,9 @@ function checkout(t) {
   git("commit", "-qm", "Source");
   git("push", "-q", "origin", "HEAD:main");
 
+  files["release.json"] = JSON.stringify({ commit: git("rev-parse", "HEAD"), builtAt: new Date().toISOString() });
+  write(join(release, "release.json"), files["release.json"]);
+
   const publish = (sha = git("rev-parse", "HEAD")) => {
     rmSync(output, { force: true });
 
@@ -95,7 +100,7 @@ test("production starts with only the verified static files and no source histor
   const result = publish();
 
   assert.equal(result.status, 0, result.stderr);
-  assert.equal(readFileSync(output, "utf8").trim(), "first_release=true");
+  assert.equal(readFileSync(output, "utf8").trim(), "production_sha=" + production("rev-parse"));
   assert.deepEqual(production("ls-tree", "-r", "--name-only").split("\n"), Object.keys(files).sort());
   assert.equal(production("log", "-1", "--format=%P"), "");
   assert.match(production("log", "-1", "--format=%B"), new RegExp(source));
@@ -113,15 +118,16 @@ test("a repeat is a no-op and a new release appends history and drops obsolete c
 
   const first = production("rev-parse");
   assert.equal(publish().status, 0);
-  assert(!existsSync(output));
+  assert.equal(readFileSync(output, "utf8").trim(), "production_sha=" + production("rev-parse"));
   assert.equal(production("rev-parse"), first);
 
   rmSync(chunk);
   const result = publish();
+
   assert.equal(result.status, 0, result.stderr);
   assert.equal(production("log", "-1", "--format=%P"), first);
   assert(!production("ls-tree", "-r", "--name-only").includes("old.js"));
-  assert(!existsSync(output));
+  assert.equal(readFileSync(output, "utf8").trim(), "production_sha=" + production("rev-parse"));
 });
 
 test("a mismatched checkout or outdated main cannot publish", (t) => {
@@ -129,6 +135,7 @@ test("a mismatched checkout or outdated main cannot publish", (t) => {
   assert.equal(publish().status, 0);
 
   const previous = production("rev-parse");
+
   assert.match(publish("wrong").stderr, /differs from the tested commit/);
 
   git("commit", "-qm", "Newer source", "--allow-empty");
@@ -188,4 +195,16 @@ test("the publisher refuses unexpected files, symlinks, missing assets and stale
 
   assert.notEqual(publish().status, 0);
   assert.equal(production("rev-parse"), first);
+});
+
+test("the publisher refuses a different build even when the checkout is current", (t) => {
+  const { publish, release } = checkout(t);
+  const other = { commit: "a".repeat(40), builtAt: new Date().toISOString() };
+
+  writeFileSync(join(release, "release.json"), JSON.stringify(other));
+
+  const result = publish();
+
+  assert.notEqual(result.status, 0);
+  assert.match(result.stderr, /different source commit/);
 });

@@ -45,19 +45,31 @@ Open the address Nuxt prints in your terminal. The game rules and bot strategies
 
 ## Development
 
+The deployment tests use Bash and Git.
+
 ```sh
-npx playwright install chromium firefox webkit --only-shell
+npx playwright install chromium firefox webkit
 npm run check
 ```
 
-The full check covers code quality, game rules, deployment and browser tests. The [development guide](docs/development.md) maps the project files, explains the bot engines and lists individual test commands.
+`npm run check` runs all three stages locally without publishing.
+You can also run them separately.
+
+| Command               | What it checks                                        |
+| --------------------- | ----------------------------------------------------- |
+| `npm run check:code`  | Lint, formatting, types and unit tests                |
+| `npm run test:deploy` | Publishing and live verification with local test data |
+| `npm run check:site`  | Static build, release files and browser tests         |
+
+The [development guide](docs/development.md) maps the project files, explains the bot engines and lists individual test commands.
 
 [Report a bug](https://github.com/jaa134/Botcade/issues/new?template=bug_report.yml) · [Suggest a game](https://github.com/jaa134/Botcade/issues/new?template=game_request.yml)
 
 ## Deploy
 
-Every push to `main` runs CI. When the checks pass, GitHub Actions publishes the tested static files to [`production`](https://github.com/jaa134/Botcade/tree/production). Hostinger pulls that branch through its Git integration, and CI verifies the [live site](https://botcade.jacob-alspaw.com/).
+Run `npm run build` followed by `npm run preview` to inspect the static site locally.
 
-To preview a local build, run `npm run build` followed by `npm run preview`.
+After a push to `main` passes both CI jobs, GitHub Actions publishes the tested static files to [`production`](https://github.com/jaa134/Botcade/tree/production).
+Hostinger pulls that branch through its Git integration. CI then verifies the [live site](https://botcade.jacob-alspaw.com/).
 
-[Hosting and releases](hosting/README.md) · [GitHub Actions](https://github.com/jaa134/Botcade/actions/workflows/ci.yml) · [Third-party notices](public/notices.txt)
+[CI commands and troubleshooting](docs/ci.md) · [Hosting guide](hosting/README.md) · [GitHub Actions](https://github.com/jaa134/Botcade/actions/workflows/ci.yml) · [Third-party notices](public/notices.txt)

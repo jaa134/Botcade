@@ -67,11 +67,13 @@ Run `npm run format` to apply Prettier and ESLint’s spacing rules. Use `npm ru
 Install the browsers once, then run the full local check.
 
 ```sh
-npx playwright install chromium firefox webkit --only-shell
+npx playwright install chromium firefox webkit
 npm run check
 ```
 
-For a smaller change, pick the relevant command.
+Use `npm run check:code` for linting, formatting, type checks and unit tests.
+Use `npm run check:site` to build, verify and test the generated site.
+The [CI guide](ci.md) covers all three stages, including deployment tests.
 
 | Command                           | What it checks                                                                                                 |
 | --------------------------------- | -------------------------------------------------------------------------------------------------------------- |
@@ -79,15 +81,15 @@ For a smaller change, pick the relevant command.
 | `npm run format:check`            | [Prettier](../prettier.config.mjs) formatting, with [generated files and assets excluded](../.prettierignore). |
 | `npm run typecheck`               | Vue templates, app code and tests.                                                                             |
 | `npm test` or `npm run test:unit` | Game rules, strategies, profiles and match simulations.                                                        |
-| `npm run test:deploy`             | The production publisher against local Git repositories.                                                       |
+| `npm run test:deploy`             | The publisher and live checks with local repositories and simulated responses.                                 |
 | `npm run verify:release`          | The existing static build in `.output/public/`. Run `npm run build` first.                                     |
-| `npm run test:e2e`                | Build and verify the static site, then exercise it in Chromium, Firefox and mobile WebKit.                     |
+| `npm run test:e2e`                | Exercise the existing build in Chromium, Firefox and mobile WebKit.                                            |
 
 Review the diff after formatting and rerun `npm run check`.
 
 ### Browser tests
 
-[Playwright](../playwright.config.ts) serves the generated site on port 4385. Each scenario has isolated storage, so it leaves your normal preview saves alone.
+Run `npm run build` after app changes. [Playwright](../playwright.config.ts) serves the generated site on port 4385. Each scenario has isolated storage, so it leaves your normal preview saves alone.
 
 ```sh
 npm run test:e2e -- --project=chromium
@@ -112,7 +114,7 @@ From the repository root with dependencies installed and Docker running, use the
 npm run build
 image=$(awk '/image: mcr.microsoft.com\/playwright/{print $2}' .github/workflows/ci.yml)
 docker run --rm --shm-size=1g -v "$PWD:/work" -w /work \
-  -e PLAYWRIGHT_SKIP_BUILD=1 -e BOTCADE_VISUAL=1 "$image" \
+  -e BOTCADE_VISUAL=1 "$image" \
   npm run test:e2e -- --project=visual
 ```
 
@@ -120,6 +122,6 @@ Inspect the expected, actual and difference images in the report. For an intenti
 
 ## Continuous integration
 
-[GitHub Actions](https://github.com/jaa134/Botcade/actions/workflows/ci.yml) runs on pull requests and pushes to every branch except `production`. Deployment tests run separately from the Nuxt job. A successful push to `main` automatically publishes the tested site to `production` for Hostinger.
+[GitHub Actions](https://github.com/jaa134/Botcade/actions/workflows/ci.yml) runs on pull requests and pushes to every branch except `production`. Deployment tests run alongside the static build. A successful push to `main` publishes the tested site to `production` for Hostinger.
 
-CI builds once and sets `PLAYWRIGHT_SKIP_BUILD=1` so the browser tests use the verified directory. When upgrading Playwright, update the container version and digest in [ci.yml](../.github/workflows/ci.yml) to match the lockfile. See [hosting and releases](../hosting/README.md) for build downloads and deployment details.
+CI builds once and runs browser tests against the verified directory. When upgrading Playwright, update the container version and digest in [ci.yml](../.github/workflows/ci.yml) to match the lockfile. See [hosting and releases](../hosting/README.md) for build downloads and deployment details.
