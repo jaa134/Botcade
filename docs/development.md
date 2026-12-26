@@ -43,7 +43,11 @@ When changing a state type, update the corresponding [save validator](../lib/sto
 
 ## How a bot takes a turn
 
-[useBotTurn](../app/composables/useBotTurn.ts) schedules the next move. The [worker](../app/bot.worker.ts) sends the match to [botStep](../lib/games/bots.ts), which selects a strategy based on the game and opponent. [Bot profiles](../lib/games/types.ts) define the roster, skills and styles.
+The [match composable](../app/composables/useMatch.ts) snapshots player moves as plain save data. [useBotTurn](../app/composables/useBotTurn.ts) watches the active position and cancels pending work on pause, undo or navigation. The [turn scheduler](../app/bots/turn.ts) counts calculation time toward the selected [gameplay speed](../lib/gameplay.ts).
+
+The [worker client](../app/bots/worker.ts) sends one position to a [Web Worker](../app/bot.worker.ts). It runs [botStep](../lib/games/bots.ts) with the chosen [opponent](../lib/games/types.ts) and terminates after the reply. A missing worker, a failed reply or a 15-second timeout triggers one attempt on the main thread. That attempt limits search to two plies and disables extra chess search extensions to keep controls responsive. If recovery fails, the game pauses and offers a retry.
+
+Test a full turn without reloading between the player’s move and the reply. A reload can hide a worker error by converting reactive objects into plain JSON. The [browser tests](../tests/e2e/boards.spec.ts) observe real worker replies. The [scheduler tests](../tests/unit/bot-turn.test.ts) cover timing, late replies, cancellation and recovery.
 
 | Game                                 | How moves are chosen                                                                                                                                                                                                                                                             |
 | ------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -106,7 +110,9 @@ Run `npx playwright show-report` to open the HTML report. Failed tests also save
 
 ### Visual comparisons
 
-CI compares the [library, Checkers and Euchre](../tests/visual/screens.spec.ts) against [reviewed screenshots](../tests/visual/baselines/) at 390 × 844 and 1366 × 820. Euchre uses one saved bidding position so the cards stay the same. Run these tests in the same Playwright image as CI to keep the fonts and browser consistent.
+CI compares [nine views](../tests/visual/screens.spec.ts) against [reviewed screenshots](../tests/visual/baselines/) at 390 × 844 and 1366 × 820. These cover the library, Settings, Checkers, Euchre, Fleet Hunt, Five Dice, Solitaire, FreeCell and President. [Saved positions](../tests/visual/positions.ts) keep deals and rolls stable. The President comparison pauses on a bot turn.
+
+Run these tests in the same Playwright image as CI to keep the fonts and browser consistent.
 
 From the repository root with dependencies installed and Docker running, use the following commands.
 

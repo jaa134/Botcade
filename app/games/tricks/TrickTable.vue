@@ -36,13 +36,31 @@
   const totals = computed(() => trickTotals(props.state));
   const partnerTricks = computed(() => totals.value[0]! + totals.value[2]!);
 
-  const select = (i: number) => seatName(i, props.skill);
+  const playerName = (i: number) => seatName(i, props.skill);
   const progress = computed(() => trickProgress(props.state));
   const euchre = computed(() => props.state.id === "euchre");
 
+  const trumpCall = computed(() => {
+    const { maker, trump, alone } = props.state;
+    return `${playerName(maker)} called ${symbols[trump]} ${suits[trump]}${alone ? " alone" : ""}`;
+  });
+
+  const phaseLabel = computed(() => {
+    const { phase } = props.state;
+    if (phase === "round") return "Scores";
+    if (phase === "pass") return "Pass " + direction.value;
+    if (phase === "order") return "Bidding 1 / 2";
+    if (phase === "call") return "Bidding 2 / 2";
+    if (phase === "predict") return "Bidding";
+    if (phase === "discard") return "Discard";
+
+    const { number, size } = progress.value;
+    return `Trick ${reviewing.value ? number - 1 : number} / ${size}`;
+  });
+
   function allowed(c: number) {
-    const s = props.state;
-    return s.turn === 1 && (s.phase === "pass" || s.phase === "discard" || legal.value.includes(c));
+    const { turn, phase } = props.state;
+    return turn === 1 && (phase === "pass" || phase === "discard" || legal.value.includes(c));
   }
 
   function choose(c: number) {
@@ -67,45 +85,31 @@
   <div class="surface tabletop tricks">
     <div class="hand-title ribbon">
       <strong>Hand {{ state.deal + 1 }}{{ ohHell ? " / " + handSizes.length : "" }}</strong>
-      <span class="dealer-tag">Dealer · {{ select(state.dealer) }}</span>
+      <span class="dealer-tag">Dealer · {{ playerName(state.dealer) }}</span>
 
-      <span>{{
-        state.phase === "round"
-          ? "Scores"
-          : state.phase === "pass"
-            ? "Pass " + direction
-            : state.phase === "order"
-              ? "Bidding 1 / 2"
-              : state.phase === "call"
-                ? "Bidding 2 / 2"
-                : state.phase === "predict"
-                  ? "Bidding"
-                  : state.phase === "discard"
-                    ? "Discard"
-                    : "Trick " + (reviewing ? progress.number - 1 : progress.number) + " / " + progress.size
-      }}</span>
+      <span>{{ phaseLabel }}</span>
 
       <div
         v-if="state.phase !== 'round'"
         class="hand-facts"
       >
         <template v-if="euchre">
-          <span v-if="state.trump >= 0"
-            >{{ select(state.maker) }} called {{ symbols[state.trump] }} {{ suits[state.trump]
-            }}{{ state.alone ? " alone" : "" }}</span
-          >
-          <span v-else>Partner · {{ select(2) }}</span>
+          <span v-if="state.trump >= 0">{{ trumpCall }}</span>
+          <span v-else>Partner · {{ playerName(2) }}</span>
+
           <span v-if="state.trump >= 0">Tricks · Us {{ partnerTricks }} · Them {{ totals[1]! + totals[3]! }}</span>
           <span v-else>{{ state.phase === "order" ? "Upcard" : "Turned down" }} · {{ cardText(state.up) }}</span>
         </template>
-        <template v-else-if="ohHell"
-          ><span>Trump · {{ symbols[state.trump] }} {{ suits[state.trump] }}</span
-          ><span>You won {{ totals[0] }} · Bid {{ state.bids[0] === -1 ? "–" : state.bids[0] }}</span></template
-        >
-        <template v-else
-          ><span>{{ state.heartsBroken ? "Hearts broken" : "Hearts unbroken" }}</span
-          ><span>You · {{ totals[0] }} penalty pts</span></template
-        >
+
+        <template v-else-if="ohHell">
+          <span>Trump · {{ symbols[state.trump] }} {{ suits[state.trump] }}</span>
+          <span>You won {{ totals[0] }} · Bid {{ state.bids[0] === -1 ? "–" : state.bids[0] }}</span>
+        </template>
+
+        <template v-else>
+          <span>{{ state.heartsBroken ? "Hearts broken" : "Hearts unbroken" }}</span>
+          <span>You · {{ totals[0] }} penalty pts</span>
+        </template>
       </div>
     </div>
 
@@ -159,12 +163,15 @@
           {{ reviewing ? "Back to current trick" : "View last trick" }}
         </button>
         <small v-else-if="state.passed.length && !state.previous.length"
-          >Green · from {{ select(passSeats(state).from) }}</small
+          >Green · from {{ playerName(passSeats(state).from) }}</small
         >
         <small v-else-if="state.trump >= 0">Gold marks trump</small>
       </div>
 
-      <div class="card-rack">
+      <div
+        class="card-rack"
+        data-play-controls
+      >
         <button
           v-for="c in hand"
           :key="c"

@@ -1,5 +1,6 @@
 import { record, validState } from "./storage/validation";
 import { games, isSolo } from "./catalog";
+import { gameplaySpeeds, type GameplaySpeed } from "./gameplay";
 import type { Match } from "./games";
 import { isBotSkill, type BotSkill, type GameId, type Result } from "./games/types";
 
@@ -12,6 +13,7 @@ export type Profile = {
   color: string;
   sound: boolean;
   hints: boolean;
+  gameplaySpeed: GameplaySpeed;
   pauseAfterTrick: boolean;
   favorites: GameId[];
   history: RecordEntry[];
@@ -27,6 +29,7 @@ export function newProfile(): Profile {
     color: colors[0]!,
     sound: true,
     hints: true,
+    gameplaySpeed: "normal",
     pauseAfterTrick: false,
     favorites: [],
     history: [],
@@ -86,6 +89,7 @@ export function parseProfile(data: Partial<Profile> | null): Profile {
   if (data.color && colors.includes(data.color)) profile.color = data.color;
   if (typeof data.sound === "boolean") profile.sound = data.sound;
   if (typeof data.hints === "boolean") profile.hints = data.hints;
+  if (data.gameplaySpeed && gameplaySpeeds.includes(data.gameplaySpeed)) profile.gameplaySpeed = data.gameplaySpeed;
   if (typeof data.pauseAfterTrick === "boolean") profile.pauseAfterTrick = data.pauseAfterTrick;
   if (Array.isArray(data.favorites)) profile.favorites = [...new Set(data.favorites.filter(knownGame))];
 

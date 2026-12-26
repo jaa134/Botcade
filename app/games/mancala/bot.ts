@@ -24,6 +24,6 @@ const mancala: Strategy<Mancala> = {
   },
 };
 
-export function mancalaTurn(s: Mancala, skill: number) {
-  return choose(s, skill, mancala);
+export function mancalaTurn(s: Mancala, skill: number, maxDepth?: number) {
+  return choose(s, skill, mancala, maxDepth);
 }

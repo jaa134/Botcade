@@ -82,7 +82,10 @@
       <strong>Your tiles</strong><small>{{ pips(state.hands[1]) }} pips</small>
     </div>
 
-    <div class="tiles rack">
+    <div
+      class="tiles rack"
+      data-play-controls
+    >
       <button
         v-for="(t, i) in state.hands[1]"
         :key="nameTile(t)"

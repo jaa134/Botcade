@@ -1,4 +1,15 @@
-import { button, expect, library, openMatch, restoreProfile, test } from "./fixtures";
+import {
+  button,
+  clickInPlace,
+  expect,
+  expectBotReply,
+  expectSoloMove,
+  library,
+  observeWorkerReplies,
+  openMatch,
+  restoreProfile,
+  test,
+} from "./fixtures";
 import { newProfile, soloSeat } from "../../lib/profile";
 import { startBlackjack } from "../../app/games/blackjack/rules";
 import { startPresident } from "../../app/games/president/rules";
@@ -17,6 +28,7 @@ test("Gin Rummy commits to a draw, prevents returning it and gets a reply", asyn
 
   await rack.locator("button:enabled").first().click();
   await button(page, "Discard").click();
+  await expectBotReply(page);
   await expect(rack.locator("button")).toHaveCount(10);
 
   // A strong opening deal can let the bot knock on its very first reply.
@@ -37,6 +49,7 @@ test("Blackjack hides the dealer’s card, doubles once and settles a hand", asy
   await expect(page.getByLabel("Face-down card")).toHaveCount(1);
 
   await button(page, "Double").click();
+  await expectBotReply(page);
   await expect(page.locator(".lane").last()).toContainText("×2");
   await expect(button(page, "Deal next hand")).toBeVisible();
   await expect(page.locator(".lane").last()).toContainText("+2");
@@ -49,7 +62,9 @@ test("Blackjack hides the dealer’s card, doubles once and settles a hand", asy
 test("Oh Hell takes a bid, plays all four cards and scores the first trick", async ({ page }) => {
   await openMatch(page, "Oh Hell");
   await button(page, "Bid 0").click();
+  await expectBotReply(page);
   await page.locator(".card-rack button:enabled").click();
+  await expectBotReply(page);
 
   await expect(page.locator(".round-panel tbody tr")).toHaveCount(4, { timeout: 10000 });
   await expect(page.locator(".round-panel tbody tr").first().locator("td").first()).toHaveText("0");
@@ -59,6 +74,7 @@ test("Oh Hell takes a bid, plays all four cards and scores the first trick", asy
 });
 
 test("President opens with the three of clubs and restores the smaller hand", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 667 });
   const state = startPresident();
   const first = state.seat;
 
@@ -71,11 +87,30 @@ test("President opens with the three of clubs and restores the smaller hand", as
   await restoreProfile(page, profile);
   await page.goto("/#president-3");
 
+  const replies = await observeWorkerReplies(page);
   await expect(button(page, "Pass")).toBeDisabled();
+  await expect(page.locator(".scoreboard")).toBeVisible();
+  await page.evaluate(() => document.fonts.ready);
 
-  await button(page, "3 of clubs").click();
-  await button(page, "Play cards").click();
+  await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+  const play = button(page, "Play cards");
+  const top = () => play.evaluate((el) => el.getBoundingClientRect().top);
+  const before = await top();
+
+  await clickInPlace(button(page, "3 of clubs"));
+  await expect(play).toBeEnabled();
+  await clickInPlace(play);
+
+  await expect(page.getByRole("progressbar", { name: "Dash is thinking…" })).toBeInViewport();
+  expect(Math.abs((await top()) - before)).toBeLessThan(2);
+  await expectBotReply(page);
+  expect(Math.abs((await top()) - before)).toBeLessThan(2);
+  await expect(page.locator(".turn h2")).toHaveText(/Your turn|Your lead/);
   await expect(page.locator(".card-rack button")).toHaveCount(12);
+  await expect(page.locator(".president > span")).not.toHaveText(/You played/);
+
+  const seats = (await replies()).map((state) => state?.id === "president" && state.last?.seat);
+  expect(seats).toEqual([1, 2, 3]);
 
   await page.reload();
   await expect(page.locator(".card-rack button")).toHaveCount(12);
@@ -96,6 +131,7 @@ test("Minesweeper starts solo, supports touch flags and resumes after reload", a
   await page.locator(".mine-grid button").nth(40).click();
 
   await expect(button(page, "Row 5 column 5, Clear")).toBeVisible();
+  await expectSoloMove(page);
 
   await page.reload();
   await expect(button(page, "Row 1 column 1, Flagged")).toBeVisible();
@@ -110,6 +146,7 @@ test("FreeCell moves a card to a cell, supports undo and restores the move", asy
 
   await card.click();
   await button(page, "Free cell 1, empty").click();
+  await expectSoloMove(page);
   const name = "Free cell 1, " + original!.split(", ")[1];
 
   await expect(button(page, name)).toBeVisible();
@@ -143,6 +180,7 @@ test("Klondike draws from stock, undoes, finishes a deal and tracks it only in s
   await button(page, "Draw from stock").click();
 
   await expect(button(page, "Waste, K of hearts")).toBeVisible();
+  await expectSoloMove(page);
 
   await button(page, "Undo").click();
   await button(page, "Draw from stock").click();

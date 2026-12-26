@@ -122,7 +122,7 @@ export function trickPrompt(s: Tricks, skill: number): [string, string] {
   if (s.phase === "discard")
     return s.seat === 0
       ? ["Discard one", "You picked up " + cardText(s.up) + ". Choose one of your six cards to discard."]
-      : [dealer + "’s turn", dealer + " picked up " + cardText(s.up) + " and must discard one card."];
+      : [dealer + " is thinking…", dealer + " picked up " + cardText(s.up) + " and must discard one card."];
 
   if (s.phase === "order" || s.phase === "call") {
     const first = s.phase === "order";
@@ -130,7 +130,7 @@ export function trickPrompt(s: Tricks, skill: number): [string, string] {
 
     if (s.seat !== 0)
       return [
-        actor + "’s turn",
+        actor + " is thinking…",
         first
           ? "Deciding whether to make " + suitName + " trump."
           : s.seat === s.dealer
@@ -158,7 +158,7 @@ export function trickPrompt(s: Tricks, skill: number): [string, string] {
   }
 
   if (s.phase === "predict") {
-    if (s.seat !== 0) return [actor + "’s turn", "Predicting how many tricks to win."];
+    if (s.seat !== 0) return [actor + " is thinking…", "Predicting how many tricks to win."];
 
     const blocked = handSizes[s.deal]! - s.bids.reduce((n, bid) => n + Math.max(bid, 0), 0);
 
@@ -170,9 +170,9 @@ export function trickPrompt(s: Tricks, skill: number): [string, string] {
     ];
   }
 
-  if (sitting(s, 0)) return [actor + "’s turn", who(s.maker) + " is playing alone. You sit out this hand."];
+  if (sitting(s, 0)) return [actor + " is thinking…", who(s.maker) + " is playing alone. You sit out this hand."];
   if (s.turn === 2)
-    return [actor + "’s turn", s.trick.length ? "Choosing a card to play." : actor + " leads this trick."];
+    return [actor + " is thinking…", s.trick.length ? "Choosing a card to play." : actor + " leads this trick."];
 
   if (!s.trick.length) {
     if (hearts && s.hands[0]!.length === 13) return ["Your lead", "Start with the two of clubs."];

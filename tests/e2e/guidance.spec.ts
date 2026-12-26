@@ -30,7 +30,8 @@ test("Euchre keeps the dealer and partner visible from bidding through a paused 
   await page.getByRole("button", { name: /Order up/ }).click();
   await page.locator(".card-rack button:enabled").first().click();
 
-  await expect(button(page, "Next trick")).toBeVisible();
+  await expect(button(page, "Next trick")).toBeVisible({ timeout: 10_000 });
+  await expect(page.getByRole("progressbar")).toHaveCount(0);
 
   const summary = await page.locator(".caption").innerText();
   expect(summary).toMatch(/won with/);

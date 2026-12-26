@@ -7,6 +7,7 @@
 
   defineEmits<{ change: [state: President] }>();
 
+  const rivals = [1, 2, 3] as const;
   const selected = ref<number[]>([]);
 
   watch(
@@ -26,15 +27,25 @@
       legal.value.some((g) => g.length === selected.value.length && rank(g[0]!) === rank(selected.value[0]!)),
   );
 
-  function choose(c: number) {
-    if (selected.value.includes(c)) selected.value = selected.value.filter((x) => x !== c);
-    else if (
-      selected.value.length &&
-      rank(selected.value[0]!) === rank(c) &&
-      selected.value.length < (props.state.pile.length || 4)
-    )
-      selected.value = [...selected.value, c];
-    else selected.value = [c];
+  function rivalStatus(seat: President["seat"]) {
+    const { order, passed, hands } = props.state;
+    const place = order.indexOf(seat);
+    if (place >= 0) return titles[place];
+    if (passed.includes(seat)) return "Passed";
+    return hands[seat]!.length + " left";
+  }
+
+  function choose(card: number) {
+    const cards = selected.value;
+
+    if (cards.includes(card)) {
+      selected.value = cards.filter((c) => c !== card);
+      return;
+    }
+
+    const sameRank = cards.length > 0 && rank(cards[0]!) === rank(card);
+    const limit = props.state.pile.length || 4;
+    selected.value = sameRank && cards.length < limit ? [...cards, card] : [card];
   }
 
   const guidance = computed(() => {
@@ -49,16 +60,8 @@
         ? "Lead with 3♣, alone or with other threes."
         : "Start a new pile with one card or a matching group.";
 
-    return (
-      name(s.leader) +
-      " " +
-      (s.leader ? "leads" : "lead") +
-      " · " +
-      selected.value.length +
-      " of " +
-      s.pile.length +
-      " selected. Passing lasts until the pile clears."
-    );
+    const lead = name(s.leader) + (s.leader ? " leads" : " lead");
+    return `${lead} · ${selected.value.length} of ${s.pile.length} selected. Passing lasts until the pile clears.`;
   });
 
   const report = computed(() => {
@@ -116,28 +119,24 @@
       <div class="felt president">
         <div class="rivals">
           <div
-            v-for="i in [1, 2, 3]"
+            v-for="i in rivals"
             :key="i"
             :class="{ active: state.seat === i }"
           >
-            <strong>{{ name(i) }}</strong><small>{{
-              state.order.includes(i)
-                ? titles[state.order.indexOf(i)]
-                : state.passed.includes(i)
-                  ? "Passed"
-                  : state.hands[i]!.length + " left"
-            }}</small>
+            <strong>{{ name(i) }}</strong>
+            <small>{{ rivalStatus(i) }}</small>
           </div>
         </div>
 
         <div class="center">
-          <template v-if="state.pile.length"
-            ><div
+          <template v-if="state.pile.length">
+            <div
               v-for="card in state.pile"
               :key="card"
             >
-              <PlayingCard :card="card" /></div
-          ></template>
+              <PlayingCard :card="card" />
+            </div>
+          </template>
           <strong v-else>{{ name(state.seat) }} {{ state.seat ? "leads" : "lead" }}</strong>
         </div>
 
@@ -145,12 +144,14 @@
       </div>
 
       <div class="hand-title">
-        <strong>{{ state.order.includes(0) ? titles[state.order.indexOf(0)] : "Your hand" }}</strong><span
-          >{{ state.hands[0]!.length }} left</span
-        >
+        <strong>{{ state.order.includes(0) ? titles[state.order.indexOf(0)] : "Your hand" }}</strong>
+        <span>{{ state.hands[0]!.length }} left</span>
       </div>
 
-      <div class="card-rack">
+      <div
+        class="card-rack"
+        data-play-controls
+      >
         <button
           v-for="card in state.hands[0]"
           :key="card"
@@ -186,9 +187,8 @@
       </div>
 
       <p
-        v-if="guidance"
         aria-live="polite"
-        class="table-note"
+        class="table-note guidance"
       >
         {{ guidance }}
       </p>
@@ -245,8 +245,34 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    min-height: clamp(90px, 22cqw, 120px);
+    min-height: clamp(90px, 20cqw / 0.71, 120px);
     gap: 2cqw;
+  }
+
+  .president > span {
+    /* Suit symbols can otherwise change the height of the last-play message. */
+    line-height: 1.6;
+  }
+
+  .guidance {
+    min-height: 3em;
+  }
+
+  /* Keep Play and Pass still as the hand loses cards. */
+  .card-rack {
+    grid-template-columns: repeat(13, minmax(0, 1fr));
+  }
+
+  @media (max-width: 1120px) {
+    .card-rack {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      grid-template-rows: repeat(2, 1fr);
+    }
+
+    .card-rack button {
+      width: 100%;
+    }
   }
 
   .center div {

@@ -4,7 +4,17 @@ const prefix = "botcade.v2.";
 const savePrefix = prefix + "save.";
 export const saveKey = (pair: string) => savePrefix + pair;
 
-export const fields = ["name", "color", "sound", "hints", "pauseAfterTrick", "history", "favorites"] as const;
+export const fields = [
+  "name",
+  "color",
+  "sound",
+  "hints",
+  "gameplaySpeed",
+  "pauseAfterTrick",
+  "history",
+  "favorites",
+] as const;
+
 export const fieldKey = (field: (typeof fields)[number]) => prefix + field;
 
 // Only remove the original once every entry has been written. If a quota error

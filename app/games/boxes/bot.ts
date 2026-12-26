@@ -55,6 +55,6 @@ const boxes: Strategy<Boxes> = {
   },
 };
 
-export function boxesTurn(s: Boxes, skill: number) {
-  return choose(s, skill, boxes);
+export function boxesTurn(s: Boxes, skill: number, maxDepth?: number) {
+  return choose(s, skill, boxes, maxDepth);
 }

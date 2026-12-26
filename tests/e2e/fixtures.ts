@@ -1,5 +1,6 @@
+import type { Match } from "../../lib/games";
 import { legacyStorageKey, type Profile } from "../../lib/profile";
-import { expect, test as base, type Page } from "@playwright/test";
+import { expect, test as base, type Locator, type Page } from "@playwright/test";
 
 export { expect };
 
@@ -34,6 +35,52 @@ export async function openMatch(page: Page, title: string, opponent = "Byte") {
   await button(page, "Start game").click();
 
   await expect(page.getByRole("heading", { name: title, exact: true })).toBeVisible();
+}
+
+// Locator.click() can scroll before pointerdown. For position checks, press
+// the already visible control without letting the test driver move the page.
+export async function clickInPlace(control: Locator) {
+  await expect(control).toBeInViewport({ ratio: 0.99 });
+  const bounds = await control.boundingBox();
+  if (!bounds) throw new Error("Expected a visible game control");
+
+  await control.page().mouse.click(bounds.x + bounds.width / 2, bounds.y + bounds.height / 2);
+}
+
+type ObservedWindow = Window & { botReplies?: (Match | null)[] };
+
+// Listen to real worker messages. A successful main-thread recovery would
+// also move the board, so checking the final screen alone isn't enough.
+export async function observeWorkerReplies(page: Page) {
+  await page.evaluate(() => {
+    const replies: (Match | null)[] = [];
+    (window as ObservedWindow).botReplies = replies;
+
+    window.Worker = class extends Worker {
+      constructor(url: string | URL, options?: WorkerOptions) {
+        super(url, options);
+        this.addEventListener("message", ({ data }) => replies.push(data));
+      }
+    };
+  });
+
+  return () => page.evaluate(() => (window as ObservedWindow).botReplies ?? []);
+}
+
+// Wait for the whole chain of replies in the live match. Reloading here would
+// turn reactive selections into plain JSON and hide worker handoff failures.
+export async function expectBotReply(page: Page) {
+  const activity = page.getByRole("progressbar");
+
+  await expect(activity).toBeVisible();
+  await expect(activity).toHaveCount(0, { timeout: 15_000 });
+  await expect(page.locator(".turn")).not.toContainText("Bot paused");
+}
+
+export async function expectSoloMove(page: Page) {
+  await expect(page.locator(".solo-summary")).toContainText("1 move");
+  await expect(page.getByRole("progressbar")).toHaveCount(0);
+  await expect(button(page, "Restart")).toBeEnabled();
 }
 
 export async function setName(page: Page, name: string) {

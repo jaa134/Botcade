@@ -4,6 +4,7 @@ import test from "node:test";
 import { useMatch } from "../../app/composables/useMatch";
 import { newProfile, readProfile, soloSeat, summarize } from "../../lib/profile";
 import { startMinesweeper, neighbors, nearby, sweep } from "../../app/games/minesweeper/rules";
+import { blockedMove, column, reservePiles } from "../../app/games/patience/piles";
 import {
   startPatience,
   turnStock,
@@ -75,6 +76,38 @@ test("solo saves and wins belong to the player and survive a profile round trip"
 });
 
 const source = (index: number, count = 1): Source => ({ kind: "column", index, count });
+
+test("the reserve shows waste in Klondike and four cells in FreeCell", () => {
+  const drawn = turnStock(startPatience("solitaire"));
+  const piles = reservePiles(drawn);
+  assert.equal(piles.length, 5);
+  assert.equal(piles[0]?.pile.kind, "waste");
+  assert.equal(piles[0]?.card, drawn.waste.at(-1));
+  assert.equal(piles[1]?.title, "Clubs foundation");
+
+  const free = startPatience("freecell");
+  free.cells[2] = 4;
+  const reserve = reservePiles(free);
+  assert.equal(reserve.length, 8);
+  assert.equal(reserve[2]?.title, "Free cell 3");
+  assert.equal(reserve[2]?.card, 4);
+  assert.equal(reserve[4]?.title, "Clubs foundation");
+});
+
+test("blocked moves explain the relevant foundation, column or capacity rule", () => {
+  const state = startPatience("solitaire");
+  const diamonds = { kind: "foundation", index: 1 } as const;
+  assert.match(blockedMove(state, diamonds, 2), /one card at a time/);
+  assert.match(blockedMove(state, diamonds, 1), /ace of diamonds/);
+  state.foundations[1] = [25];
+  assert.match(blockedMove(state, diamonds, 1), /by suit/);
+
+  state.columns[1] = [];
+  assert.match(blockedMove(state, column(1), 1), /king/);
+
+  const free = startPatience("freecell");
+  assert.match(blockedMove(free, column(0), 6), /Room to move 5 cards/);
+});
 
 test("Klondike stock recycles in the same order and table cards turn over after a legal move", () => {
   let s = startPatience("solitaire");

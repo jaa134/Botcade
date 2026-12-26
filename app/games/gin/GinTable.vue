@@ -164,7 +164,10 @@
         <strong>Your hand</strong><span>{{ selected === null ? "" : "After · " }}{{ preview.deadwood }} deadwood</span>
       </div>
 
-      <div class="card-rack gin-hand">
+      <div
+        class="card-rack gin-hand"
+        data-play-controls
+      >
         <button
           v-for="c in state.hands[1]"
           :key="c"

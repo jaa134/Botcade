@@ -90,9 +90,11 @@ export function presidentMoves(s: President) {
   return groups;
 }
 
-export function presidentPlay(s: President, cards: number[]): President {
+export function presidentPlay(s: President, selection: readonly number[]): President {
   if (s.phase !== "play" || s.result) return s;
 
+  // The table owns its reactive selection. Keep a plain copy in the pile and move history.
+  const cards = [...selection];
   const pass = !cards.length;
   if (pass && !s.pile.length) return s;
 

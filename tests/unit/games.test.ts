@@ -116,6 +116,21 @@ test("chess rejects illegal moves and detects mate, castling, en passant and rep
   assert.equal([...cycle, ...cycle].reduce(playChess, initial).result, "draw");
 });
 
+test("shortened chess and checkers searches still produce legal moves", async () => {
+  const initial = startCheckers();
+  const checkers = playCheckers(initial, movesFor(initial)[0]!);
+  const response = await botStep(checkers, 5, 2);
+  assert.ok(response.id === "checkers");
+  const legal = movesFor(checkers).map((move) => playCheckers(checkers, move));
+  assert.ok(legal.some((next) => next.positions.at(-1) === response.positions.at(-1)));
+
+  const chess = playChess(startChess(), "e4");
+  const reply = await botStep(chess, 5, 2);
+  assert.ok(reply.id === "chess");
+  assert.equal(reply.moves.length, 2);
+  assert.deepEqual(playChess(chess, reply.moves[1]!), reply);
+});
+
 test("each bot plays a legal chess and checkers reply", async () => {
   const initial = startCheckers();
 

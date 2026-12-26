@@ -6,6 +6,8 @@ Choose a game and a bot, or select **Quick play** for a random competitive match
 
 Open **How to play** for the goal, rules and current decision. Opening a dialog pauses the bots. Turn on **Settings → Show legal moves** to see move markers and previews where available.
 
+Use **Settings → Gameplay speed** to choose **Slow**, **Normal** or **Fast**. Normal is the default. Cards stay visible a little longer than board moves. A purple bar shows when a bot is thinking or a finished trick is about to clear. Changing speed keeps your current game and applies to all bots in this browser.
+
 ## Keyboard controls
 
 Press **Tab** to enter a board. Use the **arrow keys** to move between available squares, pits or edges, **Home** or **End** to jump to the first or last choice, and **Enter** or **Space** to play. Press **Tab** again to leave the board. In Chess and Checkers, choose a piece first and then its destination. **Escape** closes a dialog and returns focus to the button that opened it.
@@ -22,6 +24,8 @@ Two bots share each difficulty level. Their choices can differ even when they ho
 | Dash   | Medium | Aggressive | Leads high in President and doubles on 9, 10 or 11 in Blackjack.                           |
 | Nova   | Hard   | Tactical   | Keeps pairs intact and saves high cards when a lower card can win.                         |
 | Ace    | Hard   | Precise    | Adjusts to the dealer’s upcard and knocks more readily in Gin Rummy as the stock runs low. |
+
+If your browser can’t calculate a move in the background, Botcade retries with a shorter search. Stronger bots may play a weaker move during recovery.
 
 The levels are relative to Botcade. In four-player games, the bot you choose is your first rival and the one shown in the Stats filter. The other two seats have their own playing styles.
 

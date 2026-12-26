@@ -7,7 +7,7 @@ const bits = [
   11, 5, 31, 25, 10, 4, 30, 24, 3, 29, 23, 17, 2, 28, 22, 16, 27, 21, 15, 9, 26, 20, 14, 8, 19, 13, 7, 1, 18, 12, 6, 0,
 ];
 
-export async function checkerTurn(s: Checkers, skill: number) {
+export async function checkerTurn(s: Checkers, skill: number, maxDepth = Infinity) {
   const board = { light: 0, dark: 0, king: 0 };
 
   s.cells.forEach((piece, i) => {
@@ -23,7 +23,7 @@ export async function checkerTurn(s: Checkers, skill: number) {
   const computer =
     Math.random() < [0.9, 0.45, 0.16, 0.08, 0, 0][skill]!
       ? EnglishDraughtsComputerFactory.random()
-      : EnglishDraughtsComputerFactory.alphaBeta({ maxDepth: [1, 2, 3, 4, 6, 8][skill] });
+      : EnglishDraughtsComputerFactory.alphaBeta({ maxDepth: Math.min(maxDepth, [1, 2, 3, 4, 6, 8][skill]!) });
 
   const plan = await computer(engine);
 

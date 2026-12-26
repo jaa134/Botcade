@@ -4,7 +4,7 @@ import { tableLabels } from "../../../lib/tableInfo";
 export { startRps as start } from "./rules";
 
 export function prompt(s: Rps, skill: number): [string, string] {
-  const { end } = tableLabels(s, skill);
+  const { name, end } = tableLabels(s, skill);
   if (s.result) return [end, "Final score · " + s.score.join(" – ")];
   if (s.turn === 2) return ["Ready…", "Rock, paper, scissors!"];
 

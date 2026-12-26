@@ -87,7 +87,10 @@
       <strong>Your hand</strong><small>{{ state.hands[1].length }} left</small>
     </div>
 
-    <div class="card-rack">
+    <div
+      class="card-rack"
+      data-play-controls
+    >
       <button
         v-for="c in state.hands[1]"
         :key="c"

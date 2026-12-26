@@ -47,9 +47,10 @@
 
   const { audioReady, sound, playMove } = useGameSound(profile);
 
-  const { botError, retry } = useBotTurn(
+  const { botError, botActive, retry } = useBotTurn(
     match,
     skill,
+    () => profile.gameplaySpeed,
     () => {
       const s = match.value;
 
@@ -227,6 +228,7 @@
       :profile="profile"
       :skill="skill"
       :bot-error="botError"
+      :bot-active="botActive"
       :undo-available="undoAvailable"
       @back="navigate('games')"
       @rules="panel = 'rules'"
@@ -281,6 +283,7 @@
   <SettingsDialog
     v-else-if="panel === 'settings'"
     v-model:hints="profile.hints"
+    v-model:gameplay-speed="profile.gameplaySpeed"
     v-model:pause-after-trick="profile.pauseAfterTrick"
     :sound-enabled="profile.sound"
     @toggle-sound="sound"

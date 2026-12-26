@@ -1,11 +1,17 @@
 import { matchInfo } from "../../lib/matchInfo";
-import { computed, ref, shallowRef, toRaw } from "vue";
+import { computed, ref, shallowRef } from "vue";
 import type { GameRules, Match } from "../../lib/games";
 import { gameById, isSolo } from "../../lib/catalog";
 import type { GameId } from "../../lib/games/types";
 import { pairing, removeSave, soloSeat, type Profile, type Opponent } from "../../lib/profile";
 
 const undoLimit = 30;
+
+// Match saves are JSON data. A shallow Vue unwrap leaves nested selections
+// reactive, which prevents the browser from sending the move to a worker.
+function snapshot(state: Match): Match {
+  return JSON.parse(JSON.stringify(state));
+}
 
 export function useMatch(profile: Profile) {
   const match = shallowRef<Match>();
@@ -40,8 +46,7 @@ export function useMatch(profile: Profile) {
     if (saved && !rules.canResume(saved.state)) removeSave(profile, pair);
     const resume = profile.saves[pair];
 
-    // The worker needs a plain structured-cloneable state, including after a reload.
-    match.value = resume ? structuredClone(toRaw(resume.state)) : rules.start();
+    match.value = resume ? snapshot(resume.state) : rules.start();
     if (!resume && gameById(id).saveOpening) save();
   }
 
@@ -63,7 +68,7 @@ export function useMatch(profile: Profile) {
       previous.value = [...previous.value, old].slice(-undoLimit);
     }
 
-    match.value = state;
+    match.value = old.turn === 1 && state.turn === 2 ? snapshot(state) : state;
     if (state.result) {
       clearSave();
       profile.history.push({ id: state.id, bot: skill.value, result: state.result });

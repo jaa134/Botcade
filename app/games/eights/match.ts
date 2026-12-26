@@ -5,7 +5,7 @@ import { tableLabels } from "../../../lib/tableInfo";
 export { startEights as start } from "./rules";
 
 export function prompt(s: Eights, skill: number): [string, string] {
-  const { end, thinking } = tableLabels(s, skill);
+  const { name, end, thinking } = tableLabels(s, skill);
   if (s.result) return [end, s.passes === 2 ? "Both hands blocked. Lowest value wins." : "Hand cleared!"];
   if (s.turn === 2)
     return [thinking, s.last === "pass" ? (s.passes ? "You passed." : "You drew and passed.") : "Choosing a card."];

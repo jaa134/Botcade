@@ -1,6 +1,6 @@
 import { playChess, startChess } from "../../app/games/chess/rules";
 import { newProfile } from "../../lib/profile";
-import { button, expect, openMatch, restoreProfile, test } from "./fixtures";
+import { button, expect, expectBotReply, observeWorkerReplies, openMatch, restoreProfile, test } from "./fixtures";
 
 const openings = [
   { title: "Chess", moves: ["e2 white Pawn", "e4"], result: "e4 white Pawn" },
@@ -15,6 +15,7 @@ const openings = [
 for (const { title, moves, result } of openings) {
   test(title + " plays a move, receives a bot response and undoes the entire turn", async ({ page }) => {
     await openMatch(page, title);
+    const replies = await observeWorkerReplies(page);
     const undo = button(page, "Undo");
 
     await expect(undo).toBeDisabled();
@@ -22,8 +23,15 @@ for (const { title, moves, result } of openings) {
     for (const name of moves) await button(page, name).click();
 
     await expect(button(page, result)).toBeVisible();
+    await expectBotReply(page);
     await expect(page.locator(".turn h2")).toHaveText("Your turn");
     await expect(undo).toBeEnabled();
+
+    const game = new URL(page.url()).hash.slice(1).split("-")[0];
+    const movesFromWorker = await replies();
+    expect(movesFromWorker.length).toBeGreaterThan(0);
+    for (const state of movesFromWorker) expect(state?.id).toBe(game);
+    expect(movesFromWorker.at(-1)?.turn).toBe(1);
 
     await undo.click();
     await expect(undo).toBeDisabled();
@@ -37,6 +45,7 @@ test("Mancala grants a bonus move before the bot acts", async ({ page }) => {
   await button(page, "Your pit 3, 4 stones").click();
 
   await expect(page.locator(".turn h2")).toHaveText("Bonus turn");
+  await expect(page.getByRole("progressbar")).toHaveCount(0);
   await expect(button(page, "Your store, 1 stone")).toBeVisible();
   await expect(page.locator(".mancala button:enabled")).toHaveCount(5);
 
@@ -82,7 +91,8 @@ test("Five Dice restores a held die and records one score for each player", asyn
   await expect(button(page, "Roll again · 0")).toBeDisabled();
 
   await page.locator(".score-rows button").filter({ hasText: "Any roll" }).click();
-  await expect(button(page, "Roll dice · 3")).toBeEnabled({ timeout: 10000 });
+  await expectBotReply(page);
+  await expect(button(page, "Roll dice · 3")).toBeEnabled();
 
   for (const side of ["first", "last"]) {
     const values = await page.locator(".score-rows button b:" + side + "-of-type").allTextContents();

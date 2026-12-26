@@ -41,6 +41,6 @@ const reversi: Strategy<Reversi> = {
   },
 };
 
-export function reversiTurn(s: Reversi, skill: number) {
-  return choose(s, skill, reversi);
+export function reversiTurn(s: Reversi, skill: number, maxDepth?: number) {
+  return choose(s, skill, reversi, maxDepth);
 }

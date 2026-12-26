@@ -14,6 +14,7 @@
     profile: Profile;
     skill: number;
     botError: boolean;
+    botActive: boolean;
     undoAvailable: boolean;
   }>();
 
@@ -28,6 +29,20 @@
     audioReady: [];
     change: [match: Match];
   }>();
+
+  usePlayPosition();
+
+  const turn = useTemplateRef("turn");
+  const turnOffscreen = ref(false);
+
+  onMounted(() => {
+    const observer = new IntersectionObserver(([entry]) => {
+      turnOffscreen.value = !entry?.isIntersecting;
+    });
+
+    observer.observe(turn.value!);
+    onBeforeUnmount(() => observer.disconnect());
+  });
 
   const reviewing = ref(false);
   const pendingEight = ref<number | null>(null);
@@ -75,7 +90,10 @@
 </script>
 
 <template>
-  <section class="match-page">
+  <section
+    ref="matchPage"
+    class="match-page"
+  >
     <div class="match-header">
       <button
         class="text-button"
@@ -127,14 +145,16 @@
             class="person"
             :class="{ playing: !match.result && match.turn === 1 && !('phase' in match && match.phase === 'round') }"
           >
-            <PlayerFace :color="profile.color" /><strong>{{ profile.name }}</strong
-            ><small>{{ current.side }}</small>
+            <PlayerFace :color="profile.color" />
+            <strong>{{ profile.name }}</strong>
+            <small>{{ current.side }}</small>
             <b
               v-if="info.score"
               class="tally you"
               :class="game"
-              >{{ info.score.labels[0] }}</b
             >
+              {{ info.score.labels[0] }}
+            </b>
           </div>
 
           <b>vs</b>
@@ -145,42 +165,62 @@
               playing: !match.result && match.turn === 2 && (match.id !== 'blackjack' || match.phase !== 'dealer'),
             }"
           >
-            <BotFace :bot="bot" /><strong>{{ bot.name }}</strong
-            ><small>{{ opponentSide }}</small>
+            <BotFace :bot="bot" />
+            <strong>{{ bot.name }}</strong>
+            <small>{{ opponentSide }}</small>
             <b
               v-if="info.score"
               class="tally opponent"
               :class="game"
-              >{{ info.score.labels[1] }}</b
             >
+              {{ info.score.labels[1] }}
+            </b>
           </div>
         </div>
 
         <div
+          ref="turn"
           class="turn"
           aria-live="polite"
         >
-          <template v-if="botError"
-            ><h3>Bot paused</h3>
+          <template v-if="botError">
+            <h3>Bot paused</h3>
             <button
               class="secondary"
               @click="emit('retry')"
             >
               Try again
-            </button></template
+            </button>
+          </template>
+
+          <template v-else-if="pendingEight !== null">
+            <h2>Choose a suit</h2>
+            <p>Your eight sets the suit for the next turn.</p>
+          </template>
+
+          <template v-else-if="reviewing">
+            <h2>Last trick</h2>
+            <p>Return to the current trick to play your card.</p>
+          </template>
+
+          <template v-else>
+            <h2>{{ info.status }}</h2>
+            <p>{{ info.message }}</p>
+          </template>
+
+          <div
+            v-if="botActive"
+            class="bot-activity"
+            :class="{ floating: turnOffscreen }"
+            role="progressbar"
+            :aria-label="info.status"
           >
-          <template v-else-if="pendingEight !== null"
-            ><h2>Choose a suit</h2>
-            <p>Your eight sets the suit for the next turn.</p></template
-          >
-          <template v-else-if="reviewing"
-            ><h2>Last trick</h2>
-            <p>Return to the current trick to play your card.</p></template
-          >
-          <template v-else
-            ><h2>{{ info.status }}</h2>
-            <p>{{ info.message }}</p></template
-          >
+            <span
+              v-if="turnOffscreen"
+              aria-hidden="true"
+              >{{ info.status }}</span
+            >
+          </div>
         </div>
 
         <div class="match-buttons">
@@ -223,6 +263,7 @@
       </aside>
 
       <div
+        ref="playArea"
         class="play-area"
         @pointerdown="emit('audioReady')"
       >

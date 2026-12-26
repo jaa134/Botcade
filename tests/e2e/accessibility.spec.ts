@@ -4,6 +4,7 @@ import { button, expect, library, test } from "./fixtures";
 const samples = [
   "library",
   "picker",
+  "settings",
   "bots",
   "stats",
   "checkers-2",
@@ -17,8 +18,10 @@ const samples = [
 
 for (const sample of samples) {
   test(`accessibility · ${sample}`, async ({ page }) => {
-    if (sample === "library" || sample === "picker") {
+    if (sample === "library" || sample === "picker" || sample === "settings") {
       await library(page);
+
+      if (sample === "settings") await button(page, "Settings").click();
 
       if (sample === "picker") {
         await page.locator(".chess-card .pick-game").click();

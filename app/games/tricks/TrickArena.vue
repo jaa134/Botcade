@@ -13,8 +13,28 @@
   const euchre = computed(() => props.state.id === "euchre");
   const bidding = computed(() => ["order", "call", "discard", "predict"].includes(props.state.phase));
 
+  const upCardLabel = computed(() => {
+    if (props.state.phase === "call") return "Turned down";
+    if (props.state.phase === "discard") return "Picked up";
+    return ohHell.value ? "Trump" : "Upcard";
+  });
+
+  function seatStatus(seat: number) {
+    const state = props.state;
+    if (sitting(state, seat)) return "Out";
+    if (euchre.value) return seat === 2 ? "Partner" : "Rival";
+
+    if (ohHell.value) {
+      const bid = state.bids[seat];
+      return `Won ${totals.value[seat]} · Bid ${bid === -1 ? "–" : bid}`;
+    }
+
+    const count = state.hands[seat]!.length;
+    return count === 1 ? "1 card" : count + " cards";
+  }
+
   const played = (i: number) => shown.value.find((p) => p.seat === i)?.card;
-  const select = (i: number) => seatName(i, props.skill);
+  const playerName = (i: number) => seatName(i, props.skill);
 </script>
 
 <template>
@@ -28,29 +48,25 @@
       class="seat"
       :class="['seat' + (i + 1), { active: !reviewing && state.seat === i + 1 }]"
     >
-      <span class="portrait"
-        ><BotFace :bot="bot" /><i
+      <span class="portrait">
+        <BotFace :bot="bot" />
+        <i
           v-if="state.dealer === i + 1"
           aria-label="Dealer"
           >D</i
-        ></span
-      >
+        >
+      </span>
+
       <span>{{ bot.name }}</span>
-      <small v-if="sitting(state, i + 1)">Out</small>
-      <small v-else-if="ohHell"
-        >Won {{ totals[i + 1] }} · Bid {{ state.bids[i + 1] === -1 ? "–" : state.bids[i + 1] }}</small
-      >
-      <small v-else-if="euchre">{{ i === 1 ? "Partner" : "Rival" }}</small>
-      <small v-else>{{ state.hands[i + 1]!.length }} {{ state.hands[i + 1]!.length === 1 ? "card" : "cards" }}</small>
+      <small>{{ seatStatus(i + 1) }}</small>
     </div>
 
     <div
       v-if="bidding"
       class="up-card"
     >
-      <PlayingCard :card="state.up" /><small>{{
-        state.phase === "call" ? "Turned down" : state.phase === "discard" ? "Picked up" : ohHell ? "Trump" : "Upcard"
-      }}</small>
+      <PlayingCard :card="state.up" />
+      <small>{{ upCardLabel }}</small>
     </div>
 
     <div
@@ -78,7 +94,7 @@
         <PlayingCard
           v-if="played(i) !== undefined"
           :card="played(i)"
-          :aria-label="select(i) + ' played ' + label(played(i)!)"
+          :aria-label="playerName(i) + ' played ' + label(played(i)!)"
         />
         <span v-else-if="!sitting(state, i)">{{ i === 0 ? "You" : "" }}</span>
       </div>
@@ -200,6 +216,11 @@
   }
 
   @container play (max-width: 510px) {
+    /* Leave space for the bidding row while another player makes a choice. */
+    .tricks:has(.arena.bidding):not(:has(.table-actions)) .trick-guide {
+      padding-bottom: 56px;
+    }
+
     .tricks .arena.bidding {
       height: clamp(174px, 22vh, 203px);
     }

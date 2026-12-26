@@ -80,6 +80,11 @@
     margin-top: 4px;
   }
 
+  /* Allow two lines for move instructions even while the bot's message is shorter. */
+  .players:has(.person):not(:has(.tally)) .turn p {
+    min-height: 3em;
+  }
+
   .match-buttons button {
     font-size: 13px;
     min-height: 36px;
@@ -233,6 +238,7 @@
   }
 
   .dice-table p {
+    min-height: 3em;
     font-size: 13px;
     text-align: center;
     margin: 12px 0;
@@ -293,6 +299,12 @@
 @media (max-width: 375px) {
   .match-header h1.long {
     font-size: 20px;
+  }
+}
+
+@media (max-width: 360px) {
+  .players:has(.tally.reversi, .tally.mancala) .turn p {
+    min-height: 4.5em;
   }
 }
 

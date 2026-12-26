@@ -38,14 +38,14 @@
       <small>VS</small>
     </div>
 
-    <p
-      v-if="explanation"
-      class="table-note"
-    >
-      {{ explanation }}
+    <p class="table-note">
+      {{ explanation || (state.pending === null ? "First to three wins." : "Rock, paper, scissors!") }}
     </p>
 
-    <div class="sign-choices">
+    <div
+      class="sign-choices"
+      data-play-controls
+    >
       <button
         v-for="(label, i) in signs"
         :key="i"
@@ -68,7 +68,6 @@
         :title="signs[r.human] + ' vs ' + signs[r.bot]"
         >{{ r.result === 1 ? "W" : r.result === 2 ? "L" : "T" }}</span
       >
-      <p v-if="!state.rounds.length">First to three wins</p>
     </div>
 
     <p

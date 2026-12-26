@@ -13,7 +13,7 @@ function game<S extends Position>(
   view: string,
   inputs: Input[],
   load: () => Promise<Rules<S>>,
-  bot?: (s: NoInfer<S>, skill: number) => Promise<NoInfer<S>>,
+  bot?: (s: NoInfer<S>, skill: number, maxDepth?: number) => Promise<NoInfer<S>>,
 ) {
   return {
     view,
@@ -27,7 +27,7 @@ function game<S extends Position>(
         canResume: (s: Position) => rules.canResume?.(s as S) ?? true,
       };
     },
-    bot: bot ? (s: Position, skill: number) => bot(s as S, skill) : null,
+    bot: bot ? (s: Position, skill: number, maxDepth?: number) => bot(s as S, skill, maxDepth) : null,
   };
 }
 
@@ -39,7 +39,7 @@ function linesGame(id: "tic" | "four") {
       const m = await import("../../app/games/lines/rules");
       return { start: () => m.startLines(id) };
     },
-    async (s, skill) => (await import("../../app/games/lines/bot")).lineTurn(s, skill),
+    async (s, skill, maxDepth) => (await import("../../app/games/lines/bot")).lineTurn(s, skill, maxDepth),
   );
 }
 
@@ -67,7 +67,7 @@ export const registry = {
     "checkers/CheckersBoard",
     ["hints"],
     () => import("../../app/games/checkers/match"),
-    async (s, skill) => (await import("../../app/games/checkers/bot")).checkerTurn(s, skill),
+    async (s, skill, maxDepth) => (await import("../../app/games/checkers/bot")).checkerTurn(s, skill, maxDepth),
   ),
 
   four: linesGame("four"),
@@ -80,7 +80,7 @@ export const registry = {
       const m = await import("../../app/games/chess/rules");
       return { start: m.startChess, canResume: m.canResume };
     },
-    async (s, skill) => (await import("../../app/games/chess/bot")).chessTurn(s, skill),
+    async (s, skill, maxDepth) => (await import("../../app/games/chess/bot")).chessTurn(s, skill, maxDepth),
   ),
 
   dice: game(
@@ -97,7 +97,7 @@ export const registry = {
       const m = await import("../../app/games/reversi/rules");
       return { start: m.startReversi };
     },
-    async (s, skill) => (await import("../../app/games/reversi/bot")).reversiTurn(s, skill),
+    async (s, skill, maxDepth) => (await import("../../app/games/reversi/bot")).reversiTurn(s, skill, maxDepth),
   ),
 
   mancala: game(
@@ -107,7 +107,7 @@ export const registry = {
       const m = await import("../../app/games/mancala/rules");
       return { start: m.startMancala };
     },
-    async (s, skill) => (await import("../../app/games/mancala/bot")).mancalaTurn(s, skill),
+    async (s, skill, maxDepth) => (await import("../../app/games/mancala/bot")).mancalaTurn(s, skill, maxDepth),
   ),
 
   boxes: game(
@@ -117,7 +117,7 @@ export const registry = {
       const m = await import("../../app/games/boxes/rules");
       return { start: m.startBoxes };
     },
-    async (s, skill) => (await import("../../app/games/boxes/bot")).boxesTurn(s, skill),
+    async (s, skill, maxDepth) => (await import("../../app/games/boxes/bot")).boxesTurn(s, skill, maxDepth),
   ),
 
   fleet: game(

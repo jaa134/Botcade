@@ -5,7 +5,10 @@
 
   defineEmits<{ change: [state: Blackjack] }>();
 
-  const score = (n: number) => (n > 0 ? "+" + n : n === 0 ? "Push" : String(n));
+  function score(points: number) {
+    if (points === 0) return "Push";
+    return points > 0 ? "+" + points : String(points);
+  }
 
   const rows = computed(() => {
     const s = props.state;
@@ -31,8 +34,20 @@
     ];
   });
 
+  function playerOutcome(points: number) {
+    if (points === 0) return "You tied the dealer. A push scores zero.";
+    if (points > 0) return "You beat the dealer.";
+    if (handTotal(props.state.hands[1]).total > 21) return "You went over 21.";
+    return "The dealer beat you.";
+  }
+
+  function rivalOutcome(points: number) {
+    if (points === 0) return props.name + " tied the dealer.";
+    return props.name + (points > 0 ? " won." : " lost.");
+  }
+
   const outcome = computed(() => {
-    const { points, dealer, hands } = props.state;
+    const { points, dealer } = props.state;
     const house = handTotal(dealer).total;
 
     if (points[1] > 0 && points[2] > 0)
@@ -40,29 +55,22 @@
     if (points[1] === 0 && points[2] === 0) return "Both hands tied the dealer. A push scores zero.";
     if (points[1] < 0 && points[2] < 0) return "The dealer beat both hands.";
 
-    const mine =
-      points[1] === 0
-        ? "You tied the dealer. A push scores zero."
-        : points[1] > 0
-          ? "You beat the dealer."
-          : handTotal(hands[1]).total > 21
-            ? "You went over 21."
-            : "The dealer beat you.";
-
-    return mine + " " + props.name + (points[2] === 0 ? " tied the dealer." : points[2] > 0 ? " won." : " lost.");
+    return playerOutcome(points[1]) + " " + rivalOutcome(points[2]);
   });
 
   function total(cards: number[]) {
     const { total, soft } = handTotal(cards);
-    return natural(cards) ? "Blackjack" : total > 21 ? "Bust · " + total : (soft ? "Soft " : "") + total;
+    if (natural(cards)) return "Blackjack";
+    if (total > 21) return "Bust · " + total;
+    return (soft ? "Soft " : "") + total;
   }
 </script>
 
 <template>
   <div class="surface tabletop">
     <div class="hand-title scoreline">
-      <strong>Hand {{ state.deal }} / {{ blackjackDeals }}</strong
-      ><span>You {{ state.scores[1] }} · {{ name }} {{ state.scores[2] }}</span>
+      <strong>Hand {{ state.deal }} / {{ blackjackDeals }}</strong>
+      <span>You {{ state.scores[1] }} · {{ name }} {{ state.scores[2] }}</span>
     </div>
 
     <div class="felt casino">
@@ -73,8 +81,8 @@
         :class="{ active: row.active }"
       >
         <div>
-          <strong>{{ row.title }} {{ row.doubled ? "×2" : "" }}</strong
-          ><span>{{ row.hidden ? "Stands on 17" : total(row.cards) }}</span>
+          <strong>{{ row.title }} {{ row.doubled ? "×2" : "" }}</strong>
+          <span>{{ row.hidden ? "Stands on 17" : total(row.cards) }}</span>
         </div>
 
         <div class="spread">
@@ -109,6 +117,7 @@
 
     <div
       v-else
+      data-play-controls
       class="table-actions"
     >
       <button

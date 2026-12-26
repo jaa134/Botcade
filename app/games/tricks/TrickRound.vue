@@ -7,12 +7,18 @@
   const props = defineProps<{ state: Tricks; skill: number }>();
   const emit = defineEmits<{ change: [state: Tricks] }>();
 
-  const select = (i: number) => seatName(i, props.skill);
+  const playerName = (i: number) => seatName(i, props.skill);
   const last = computed(() => trickReport(props.state, props.state.previous, props.skill));
 
   const hearts = computed(() => props.state.id === "hearts");
   const ohHell = computed(() => props.state.id === "ohhell");
   const partnerTricks = computed(() => props.state.taken[0]! + props.state.taken[2]!);
+
+  const winCondition = computed(() => {
+    if (ohHell.value) return "Highest total wins.";
+    if (hearts.value) return "Lowest total wins.";
+    return "First team to 10 wins.";
+  });
 
   const outcome = computed(() => {
     const s = props.state;
@@ -20,7 +26,7 @@
 
     if (hearts.value) {
       const moon = s.taken.indexOf(26);
-      return moon >= 0 ? select(moon) + " shot the moon!" : "Hand " + (s.deal + 1) + " complete";
+      return moon >= 0 ? playerName(moon) + " shot the moon!" : "Hand " + (s.deal + 1) + " complete";
     }
 
     if (!s.points[s.maker]) return teamName(s.maker + 1) + " scored 2";
@@ -51,7 +57,7 @@
           v-for="(score, i) in state.scores"
           :key="i"
         >
-          <th>{{ select(i) }}</th>
+          <th>{{ playerName(i) }}</th>
           <td>{{ state.bids[i] }}</td>
           <td>{{ state.taken[i] }}</td>
           <td>+{{ state.points[i] }}</td>
@@ -74,7 +80,7 @@
           v-for="(_, i) in state.scores"
           :key="i"
         >
-          <th>{{ select(i) }}</th>
+          <th>{{ playerName(i) }}</th>
           <td>+{{ state.points[i] }}</td>
           <td>{{ state.scores[i] }}</td>
         </tr>
@@ -113,18 +119,17 @@
           :key="play.seat"
           :class="{ won: play.seat === last.winner.seat }"
         >
-          <PlayingCard :card="play.card" /><span>{{ select(play.seat) }}</span>
+          <PlayingCard :card="play.card" /><span>{{ playerName(play.seat) }}</span>
         </div>
       </div>
 
       <p>
-        {{ select(state.previous[0]!.seat) }} led {{ suits[last.lead] }}. {{ last.card }} was the {{ last.reason }}.
+        {{ playerName(state.previous[0]!.seat) }} led {{ suits[last.lead] }}. {{ last.card }} was the {{ last.reason }}.
       </p>
     </details>
 
-    <p v-if="state.result">
-      {{ ohHell ? "Highest total wins." : hearts ? "Lowest total wins." : "First team to 10 wins." }}
-    </p>
+    <p v-if="state.result">{{ winCondition }}</p>
+
     <button
       v-else
       class="primary"

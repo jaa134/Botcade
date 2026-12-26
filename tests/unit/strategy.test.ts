@@ -3,9 +3,38 @@ import assert from "node:assert/strict";
 import { startReversi, reversiMoves, playReversi } from "../../app/games/reversi/rules";
 import { startBoxes, boxMoves, playBoxes, sides } from "../../app/games/boxes/rules";
 import { startMancala, mancalaMoves, playMancala, sowingPath } from "../../app/games/mancala/rules";
+import { search } from "../../lib/games/search";
 import { botStep } from "../../lib/games/bots";
 import { bots, type Player } from "../../lib/games/types";
 import { registry, type Match } from "../../lib/games";
+
+test("the fallback caps lookahead without raising an easier bot's search depth", () => {
+  function searchedDepth(depth: number, cap?: number) {
+    let deepest = 0;
+
+    search(
+      startBoxes(),
+      5,
+      {
+        moves: (state) => boxMoves(state).slice(0, 2),
+        play: (state, edge) => {
+          const next = playBoxes(state, edge);
+          deepest = Math.max(deepest, next.edges.filter(Boolean).length);
+          return next;
+        },
+        evaluate: () => 0,
+        depth: () => depth,
+      },
+      cap,
+    );
+
+    return deepest;
+  }
+
+  assert.equal(searchedDepth(4), 4);
+  assert.equal(searchedDepth(4, 2), 2);
+  assert.equal(searchedDepth(1, 2), 1);
+});
 
 test("Reversi opens with four options and rejects moves across a row boundary", () => {
   const s = startReversi();

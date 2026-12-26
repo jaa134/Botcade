@@ -11,6 +11,25 @@
 
   const pips = [[], [4], [0, 8], [0, 4, 8], [0, 2, 6, 8], [0, 2, 4, 6, 8], [0, 2, 3, 5, 6, 8]];
 
+  const shownDice = computed(() => {
+    const { dice, result, last } = props.state;
+    if (dice.length) return dice;
+    if (result && last) return last.dice;
+    return [0, 0, 0, 0, 0];
+  });
+
+  const instruction = computed(() => {
+    const { rolls, result } = props.state;
+    if (result) return "Final scores";
+    if (!human.value) return props.name + (rolls === 3 ? " is choosing a score." : " is rolling.");
+
+    if (!rolls) return "Roll up to three times. Each row can score once.";
+    if (rolls === 3) return "Choose a row. Even a zero fills it for the game.";
+    if (held.value === 5) return "All held. Release a die or choose a score.";
+
+    return held.value + " held · Tap dice to keep them or a row to bank its score.";
+  });
+
   function hold(index: number) {
     const kept = props.state.kept.slice();
     kept[index] = !kept[index];
@@ -23,7 +42,7 @@
     <div class="roll-bar">
       <div class="hand">
         <button
-          v-for="(n, i) in state.dice.length ? state.dice : state.result ? state.last!.dice : [0, 0, 0, 0, 0]"
+          v-for="(n, i) in shownDice"
           :key="i + '-' + state.rolls"
           class="die"
           :aria-label="'Die ' + (i + 1) + ', ' + n"
@@ -50,25 +69,16 @@
       </button>
     </div>
 
-    <p>
-      {{
-        state.result
-          ? "Final scores"
-          : !human
-            ? name + (state.rolls === 3 ? " is choosing a score." : " is rolling.")
-            : !state.rolls
-              ? "Roll up to three times. Each row can score once."
-              : state.rolls === 3 || held === 5
-                ? held === 5 && state.rolls < 3
-                  ? "All held. Release a die or choose a score."
-                  : "Choose a row. Even a zero fills it for the game."
-                : held + " held · Tap dice to keep them or a row to bank its score."
-      }}
-    </p>
+    <p>{{ instruction }}</p>
 
-    <div class="score-rows">
+    <div
+      class="score-rows"
+      data-play-controls
+    >
       <div>
-        <strong>Scorecard</strong><b>You</b><b>{{ name }}</b>
+        <strong>Scorecard</strong>
+        <b>You</b>
+        <b>{{ name }}</b>
       </div>
 
       <button
@@ -78,19 +88,23 @@
         :class="{ offered: human && state.rolls && state.scores[1][i] === null }"
         @click="emit('change', bank(state, i))"
       >
-        <span
-          >{{ combo }} <small v-if="i > 5">{{ descriptions[i] }}</small></span
-        >
-        <b :class="{ banked: state.last?.player === 1 && state.last.combo === i }">{{
-          state.scores[1][i] ?? (human && state.rolls ? scores[i] : "—")
-        }}</b><b :class="{ banked: state.last?.player === 2 && state.last.combo === i }">{{
-          state.scores[2][i] ?? "—"
-        }}</b>
+        <span>
+          {{ combo }} <small v-if="i > 5">{{ descriptions[i] }}</small>
+        </span>
+
+        <b :class="{ banked: state.last?.player === 1 && state.last.combo === i }">
+          {{ state.scores[1][i] ?? (human && state.rolls ? scores[i] : "—") }}
+        </b>
+
+        <b :class="{ banked: state.last?.player === 2 && state.last.combo === i }">
+          {{ state.scores[2][i] ?? "—" }}
+        </b>
       </button>
 
       <div>
-        <strong>Total</strong><b>{{ total(state.scores[1]) }}</b
-        ><b>{{ total(state.scores[2]) }}</b>
+        <strong>Total</strong>
+        <b>{{ total(state.scores[1]) }}</b>
+        <b>{{ total(state.scores[2]) }}</b>
       </div>
     </div>
   </div>
