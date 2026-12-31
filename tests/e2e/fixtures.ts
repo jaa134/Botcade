@@ -105,4 +105,5 @@ export async function restoreProfile(page: Page, profile: Profile) {
 
   await page.reload();
   await expect(page.locator('main[data-ready="true"]')).toBeVisible();
+  await expect(button(page, "Skip Botcade intro")).toHaveCount(0);
 }

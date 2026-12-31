@@ -27,8 +27,6 @@ for (const sample of samples) {
     } else if (sample === "library" || sample === "picker" || sample === "settings") {
       await library(page);
 
-      if (sample === "library") await expect(button(page, "Skip Botcade intro")).toHaveCount(0);
-
       if (sample === "settings") await button(page, "Settings").click();
 
       if (sample === "picker") {
@@ -41,6 +39,7 @@ for (const sample of samples) {
       else await expect(button(page, "How to play")).toBeVisible();
     }
 
+    if (sample !== "intro") await expect(button(page, "Skip Botcade intro")).toHaveCount(0);
     await page.evaluate(() => document.fonts.ready);
 
     const { violations } = await new AxeBuilder({ page })

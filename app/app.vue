@@ -17,6 +17,7 @@
   const route = useRoute();
   const router = useRouter();
 
+  const introActive = ref(true);
   const panel = ref<Panel>(null);
   const screen = ref<Screen>("games");
   const filter = ref("All games");
@@ -56,6 +57,7 @@
 
       return (
         !s ||
+        introActive.value ||
         loading.value ||
         screen.value !== "match" ||
         !!panel.value ||
@@ -161,7 +163,10 @@
 </script>
 
 <template>
-  <LaunchIntro />
+  <LaunchIntro
+    v-if="introActive"
+    @finished="introActive = false"
+  />
 
   <AppHeader
     :class="{ 'in-match': screen === 'match' }"

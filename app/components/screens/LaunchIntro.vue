@@ -1,21 +1,10 @@
 <script setup lang="ts">
+  const emit = defineEmits<{ finished: [] }>();
   const introDurationMs = 1100;
 
-  // Nuxt inlines this before hydration. The prerendered library stays visible
-  // when scripts are disabled, a game is linked directly, or motion is reduced.
+  // Nuxt runs this once per page load, before Vue takes over the static HTML.
   onPrehydrate((element) => {
-    if (location.hash && location.hash !== "#games") return;
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-
-    const key = "botcade.intro";
-
-    try {
-      if (sessionStorage.getItem(key)) return;
-      sessionStorage.setItem(key, "seen");
-    } catch {
-      // Skip the intro if we can't remember it for this tab.
-      return;
-    }
 
     element.dataset.introStart = String(performance.now());
   });
@@ -38,10 +27,7 @@
   onMounted(() => {
     const start = layer.value?.dataset.introStart;
 
-    if (start === undefined) {
-      visible.value = false;
-      return;
-    }
+    if (start === undefined) return emit("finished");
 
     window.addEventListener("keydown", dismiss);
     window.addEventListener("hashchange", dismiss);
@@ -58,6 +44,7 @@
   <Transition
     name="intro"
     type="transition"
+    @after-leave="emit('finished')"
   >
     <button
       v-if="visible"

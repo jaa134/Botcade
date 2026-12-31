@@ -3,6 +3,12 @@ import { button, expect, library, pauseStartup, test } from "./fixtures";
 
 const intro = (page: Page) => button(page, "Skip Botcade intro");
 
+async function expectIntroPlayback(page: Page) {
+  await expect(intro(page)).toBeVisible();
+  await page.clock.runFor(1500);
+  await expect(intro(page)).toHaveCount(0);
+}
+
 test.beforeEach(async ({ page }) => {
   await pauseStartup(page);
 });
@@ -31,15 +37,22 @@ test("the intro starts before the app downloads and ends without a second wait",
   await expect(page.getByRole("dialog")).toBeVisible();
 });
 
-test("the intro finishes automatically and stays dismissed in this tab", async ({ page }) => {
+test("the intro replays on refresh and stays dismissed during in-app navigation", async ({ page }) => {
   await library(page);
-  await expect(intro(page)).toBeVisible();
-  await page.clock.runFor(1800);
-  await expect(intro(page)).toHaveCount(0);
+  await expectIntroPlayback(page);
 
   await page.reload();
   await expect(page.locator('main[data-ready="true"]')).toBeVisible();
-  await expect(intro(page)).toHaveCount(0);
+  await expectIntroPlayback(page);
+
+  await page.clock.resume();
+  await button(page, "Bots").click();
+  await expect(page.getByRole("heading", { name: "Meet the bots" })).toBeVisible();
+  expect(await intro(page).count()).toBe(0);
+
+  await button(page, "Games").click();
+  await expect(button(page, "Quick play")).toBeVisible();
+  expect(await intro(page).count()).toBe(0);
 });
 
 // Playwright pauses the dismissal timer. The browser runs CSS animations on a separate clock.
@@ -111,12 +124,37 @@ test("Tab skips the intro and focuses the first library control", async ({ page,
   await expect(button(page, "Botcade")).toBeFocused();
 });
 
-test("reduced motion and direct game links bypass the intro", async ({ page }) => {
+test("direct game links play the intro and a saved bot turn waits for it to finish", async ({ page }) => {
+  await page.goto("/#tic-2");
+  await expect(button(page, "Square 1 empty")).toBeEnabled();
+  await expectIntroPlayback(page);
+
+  const thinking = page.getByRole("progressbar");
+  await button(page, "Square 1 empty").click();
+  await expect(thinking).toBeVisible();
+
+  await page.reload();
+  await expect(button(page, "Square 1 X")).toBeVisible();
+  await expect(thinking).toHaveCount(0);
+
+  await expectIntroPlayback(page);
+  await expect(thinking).toBeVisible();
+
+  await page.clock.resume();
+  await expect(page.locator(".tic button:enabled")).toHaveCount(7);
+});
+
+test("reduced motion skips the intro on both a direct link and refresh", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/#tic-2");
   await expect(button(page, "Square 1 empty")).toBeEnabled();
   await expect(intro(page)).toHaveCount(0);
 
-  await page.emulateMedia({ reducedMotion: "reduce" });
-  await library(page);
+  await page.reload();
+  await expect(button(page, "Square 1 empty")).toBeEnabled();
   await expect(intro(page)).toHaveCount(0);
+
+  // With the clock still paused, a bot can start without waiting for an animation.
+  await button(page, "Square 1 empty").click();
+  await expect(page.getByRole("progressbar")).toBeVisible();
 });

@@ -31,11 +31,13 @@ Keep game-specific controls beside their board or table. Nuxt auto-imports compo
 
 ## Startup
 
-[LaunchIntro](../app/components/screens/LaunchIntro.vue) uses Nuxt’s `onPrehydrate` hook to start the animation while the application downloads. It plays once per tab on the library. Direct game links, reduced motion, disabled scripts and unavailable session storage all bypass it.
+[LaunchIntro](../app/components/screens/LaunchIntro.vue) uses Nuxt’s `onPrehydrate` hook to start the animation while the application downloads. The intro plays on every page load or refresh, including direct game links. Switching screens within Botcade leaves it dismissed.
+
+Bots wait for the intro to fade out before taking a turn. The intro stays hidden when reduced motion is enabled or JavaScript is disabled.
 
 [LaunchArt](../app/components/shared/LaunchArt.vue) reuses the mascot, bolt, die and sparks from [hero.svg](../public/art/hero.svg) and the crowned piece from [checkers.svg](../public/art/checkers.svg). Keep the referenced SVG IDs and solid gradient fallbacks when editing those illustrations.
 
-The [startup tests](../tests/e2e/intro.spec.ts) check the animation at phone, tablet, desktop and ultrawide sizes. They also cover keyboard and tap dismissal, slow downloads, reduced motion and repeat visits.
+The [startup tests](../tests/e2e/intro.spec.ts) check the animation at phone, tablet, desktop and ultrawide sizes. They also cover keyboard and tap dismissal, slow downloads, reduced motion, reloading a saved game and navigating between screens.
 
 ## App icons and link previews
 
