@@ -15,12 +15,14 @@
   <use href="#piece"/><use href="#piece" y="-17"/><use href="#piece" y="-34"/>
  </g>
  <g color="#ff604a" transform="translate(95 56) rotate(-7)"><use href="#piece"/></g>
- <g color="#ff654f" transform="translate(151 100) rotate(26)" stroke="#231e31" stroke-width="3.6">
-  <ellipse cx="-12" rx="36" ry="46" fill="#d63431"/>
-  <ellipse rx="36" ry="46" fill="currentColor"/>
-  <ellipse rx="27" ry="36" fill="#f74e3d" stroke-width="2.6"/>
-  <path d="M-30 -6 Q-29 -23 -18 -31M-12 -36l4 -2" fill="none" stroke="#ffaea1" stroke-linecap="round" stroke-width="3.8"/>
-  <path d="M-17 -10L-7 -3L0 -17L7 -3L17 -10L12 10H-12Z M-11 16H11" fill="#ffda59" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+ <g transform="translate(151 100) rotate(26)">
+  <g id="king" color="#ff654f" stroke="#231e31" stroke-width="3.6">
+   <ellipse cx="-12" rx="36" ry="46" fill="#d63431"/>
+   <ellipse rx="36" ry="46" fill="currentColor"/>
+   <ellipse rx="27" ry="36" fill="#f74e3d" stroke-width="2.6"/>
+   <path d="M-30 -6 Q-29 -23 -18 -31M-12 -36l4 -2" fill="none" stroke="#ffaea1" stroke-linecap="round" stroke-width="3.8"/>
+   <path d="M-17 -10L-7 -3L0 -17L7 -3L17 -10L12 10H-12Z M-11 16H11" fill="#ffda59" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
  </g>
  <use href="#glint" x="36" y="71"/><use href="#glint" x="188" y="133"/>
  <path d="M152 48l5 -12m5 17 9 -7M43 100l-9 -2" stroke="#231e31" stroke-width="3.3" stroke-linecap="round"/>

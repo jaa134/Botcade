@@ -33,6 +33,12 @@ test("shared game links have a public preview without running the app", async ({
   await expect(page.locator('meta[name="twitter:image"]')).toHaveAttribute("content", image.href);
 });
 
+test("the static library stays visible without JavaScript", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.locator(".intro")).toBeHidden();
+  await expect(page.getByRole("heading", { name: "Game library" })).toBeVisible();
+});
+
 test("tab and home-screen icons are available at their declared sizes", async ({ page, request }) => {
   await page.goto("/");
   const link = (rel: string) => page.locator(`link[rel="${rel}"]`);

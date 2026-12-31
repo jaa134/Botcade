@@ -20,6 +20,12 @@ export const test = base.extend({
 
 export const button = (page: Page, name: string) => page.getByRole("button", { name, exact: true });
 
+export async function pauseStartup(page: Page) {
+  const start = new Date("2026-01-01T12:00:00Z");
+  await page.clock.install({ time: start });
+  await page.clock.pauseAt(new Date(start.getTime() + 1000));
+}
+
 export async function library(page: Page) {
   await page.goto("/");
 

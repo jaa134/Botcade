@@ -161,6 +161,8 @@
 </script>
 
 <template>
+  <LaunchIntro />
+
   <AppHeader
     :class="{ 'in-match': screen === 'match' }"
     :active="screen === 'match' ? 'games' : screen"

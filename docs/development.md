@@ -29,6 +29,14 @@ The [game registry](../lib/games/index.ts) connects each catalog ID to a board o
 
 Keep game-specific controls beside their board or table. Nuxt auto-imports components by filename, so use unique names across folders. The game’s `rules.ts` defines legal moves and scoring. Where present, `match.ts` supplies the instructions shown both during play and in the rules dialog. Keep engine adapters and search evaluation in the game’s `bot.ts`. Shared card, seat and search helpers live in [lib/games](../lib/games/).
 
+## Startup
+
+[LaunchIntro](../app/components/screens/LaunchIntro.vue) uses Nuxt’s `onPrehydrate` hook to start the animation while the application downloads. It plays once per tab on the library. Direct game links, reduced motion, disabled scripts and unavailable session storage all bypass it.
+
+[LaunchArt](../app/components/shared/LaunchArt.vue) reuses the mascot, bolt, die and sparks from [hero.svg](../public/art/hero.svg) and the crowned piece from [checkers.svg](../public/art/checkers.svg). Keep the referenced SVG IDs and solid gradient fallbacks when editing those illustrations.
+
+The [startup tests](../tests/e2e/intro.spec.ts) check the animation at phone, tablet, desktop and ultrawide sizes. They also cover keyboard and tap dismissal, slow downloads, reduced motion and repeat visits.
+
 ## App icons and link previews
 
 Run `npm run icons` with Playwright Chromium installed to regenerate the tab and home-screen icons. The [favicon](../public/favicon.svg) uses a simpler face for small tabs. The larger icons use the `mascot-head` group in the [library illustration](../public/art/hero.svg). Commit the generated files in `public/` along with changes to the artwork.
@@ -110,7 +118,7 @@ Run `npx playwright show-report` to open the HTML report. Failed tests also save
 
 ### Visual comparisons
 
-CI compares [nine views](../tests/visual/screens.spec.ts) against [reviewed screenshots](../tests/visual/baselines/) at 390 × 844 and 1366 × 820. These cover the library, Settings, Checkers, Euchre, Fleet Hunt, Five Dice, Solitaire, FreeCell and President. [Saved positions](../tests/visual/positions.ts) keep deals and rolls stable. The President comparison pauses on a bot turn.
+CI compares [ten views](../tests/visual/screens.spec.ts) against [reviewed screenshots](../tests/visual/baselines/) at 390 × 844 and 1366 × 820. These cover the intro, library, Settings, Checkers, Euchre, Fleet Hunt, Five Dice, Solitaire, FreeCell and President. [Saved positions](../tests/visual/positions.ts) keep deals and rolls stable. The President comparison pauses on a bot turn.
 
 Run these tests in the same Playwright image as CI to keep the fonts and browser consistent.
 

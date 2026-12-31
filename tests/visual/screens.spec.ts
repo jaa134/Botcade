@@ -1,5 +1,5 @@
 import type { Page } from "@playwright/test";
-import { button, expect, library, restoreProfile, test } from "../e2e/fixtures";
+import { button, expect, library, pauseStartup, restoreProfile, test } from "../e2e/fixtures";
 import { isSolo } from "../../lib/catalog";
 import { newProfile, pairing, soloSeat } from "../../lib/profile";
 import { positions } from "./positions";
@@ -52,6 +52,17 @@ for (const [device, viewport] of Object.entries({
 })) {
   test.describe(device, () => {
     test.use({ viewport, reducedMotion: "reduce" });
+
+    test("intro", async ({ page }) => {
+      await page.emulateMedia({ reducedMotion: "no-preference" });
+      await pauseStartup(page);
+      await library(page);
+
+      // Capture the settled artwork before the automatic fade.
+      await page.addStyleTag({ content: ".intro, .intro * { animation: none !important; }" });
+      await expect(button(page, "Skip Botcade intro")).toBeVisible();
+      await compare(page, "intro-" + device);
+    });
 
     test("library", async ({ page }) => {
       await library(page);

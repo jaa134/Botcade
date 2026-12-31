@@ -1,7 +1,8 @@
 import { AxeBuilder } from "@axe-core/playwright";
-import { button, expect, library, test } from "./fixtures";
+import { button, expect, library, pauseStartup, test } from "./fixtures";
 
 const samples = [
+  "intro",
   "library",
   "picker",
   "settings",
@@ -18,8 +19,15 @@ const samples = [
 
 for (const sample of samples) {
   test(`accessibility · ${sample}`, async ({ page }) => {
-    if (sample === "library" || sample === "picker" || sample === "settings") {
+    if (sample === "intro") {
+      await pauseStartup(page);
       await library(page);
+      await expect(button(page, "Skip Botcade intro")).toBeVisible();
+      await page.clock.resume();
+    } else if (sample === "library" || sample === "picker" || sample === "settings") {
+      await library(page);
+
+      if (sample === "library") await expect(button(page, "Skip Botcade intro")).toHaveCount(0);
 
       if (sample === "settings") await button(page, "Settings").click();
 
